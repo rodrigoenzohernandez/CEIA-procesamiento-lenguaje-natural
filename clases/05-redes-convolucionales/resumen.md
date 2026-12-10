@@ -780,7 +780,7 @@ model = Model(inputs=input_layer, outputs=output_layer)
 
 **Desafío 3** (nota 10 hasta el jueves 26/11): la clase no lo mencionó. Lo único aprovechable es para el análisis: si la accuracy de validación queda por encima de la de train, la explicación habitual es el dropout, que solo actúa al entrenar (§16).
 
-**Desafío 4** (seq2seq; se presenta en la clase 6 y tiene nota 10 hasta el jueves 10/12). La consigna todavía no está, pero de esta clase seguramente sirva:
+**Desafío 4** (seq2seq; se presenta en la clase 6 y tiene nota 10 hasta el jueves 10/12). La consigna está en [desafíos/04-traductor-seq2seq](../../desafios/04-traductor-seq2seq/README.md). De esta clase sirve:
 
 | Lo visto | Para qué sirve en un seq2seq |
 |---|---|

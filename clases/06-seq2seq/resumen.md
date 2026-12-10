@@ -779,7 +779,7 @@ def translate_sentence(input_seq):
 
 **Desafío 3** (nota 10 hasta el jueves 26/11). Fernando, que lo corrige, dijo que con una arquitectura clásica, datos limitados y Colab, una perplejidad de 4 o 5 está bien, y que lo tiene en cuenta al corregir. Gonzalo agregó que con un corpus chico no mejora por más neuronas que se agreguen (§10).
 
-**Desafío 4** (nota 10 hasta el jueves 10/12). La consigna formal todavía no está en GitHub, pero la slide 25 alcanza para empezar. Detalles, trampas del notebook e ideas en [desafíos/04-traductor-seq2seq](../../desafios/04-traductor-seq2seq/README.md). De esta clase sirve:
+**Desafío 4** (nota 10 hasta el jueves 10/12). La consigna formal se subió al GitHub de la materia el 27/11. Está cargada, con los detalles, las trampas del notebook y las ideas, en [desafíos/04-traductor-seq2seq](../../desafios/04-traductor-seq2seq/README.md). De esta clase sirve:
 
 | Lo visto | Para qué sirve en el desafío |
 |---|---|
