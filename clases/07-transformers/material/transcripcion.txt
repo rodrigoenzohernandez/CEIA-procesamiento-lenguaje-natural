@@ -1,0 +1,591 @@
+dic 3, 2026
+Procesamiento del Lenguaje Natural I (7/8) - a264b26 - Transcripción
+00:04:59
+
+lse posgrados: Hola, buenas noches. ¿Qué tal? ¿Se me escucha bien?
+Vicky: Hola, buenas. Sí, perfecto.
+lse posgrados: Genial, gracias por el feedback. Bien, vamos a comenzar con la clase de hoy. Voy a compartir estas diapositivas. Bien, lo que vamos a ver hoy día es sobre Transformers. Bueno, eso está Sí. Bueno, da igual. Bien, hoy vamos a hablar sobre Transformers. Vamos a continuar con lo último que hemos visto, que es sequence to sequence. Y vamos a ver cómo podemos armar un transformer y la primera etapa antes de tener un LM. Bien, entonces la idea de hoy, bueno, estoy buscando mi tableta, ah, creo que no lo voy a encontrar. Bien, bueno, no importa. Okay. La idea es eh empezar por donde quedamos la anterior clase y es sobre sequence to sequence. Bien, habíamos hablado anterior clase que podemos armar un encoder decoder que es para el paradigma sequence to sequence, que nos permite poder eh primero obtener una representación vectorial, ¿verdad? ese este vector que tenemos aquí, que es básicamente un resumen y esto pasarlo al decoder, que el decoder es un generador.
+
+
+00:06:34
+
+lse posgrados: Entonces esta primera parte que es el encoder se encarga de la representación y este que es el decoder se encarga de la generación. Y bien, esa es la idea del de esta arquitectura encoder decoder. Entonces, nosotros podemos hacer diferentes cosas. Por ejemplo, podemos hacer imaging, ¿verdad? Podemos pasar la imagen del mono, le pasamos al encoder, eso nos devuelve una representación vectorial que es, podemos pensar que es como un embeding y eseing se lo pasamos al decoder que me va a generar la descripción del mono, ¿no? Ahí nos dice my monkey on bike, ¿no? El mono en la bicicleta. Bien, esa es una idea. Otra idea es machine translation. En machine translation nosotros eh le pasamos un texto al encoder, ya no es una imagen, un texto que está en francés y el encoder nos va a dar una representación vectorial que es un embing o un resumen y eso se lo pasamos al decoder. El decoder me va a generar la traducción en otro idioma. Entonces tenemos ahí traducción de idiomas de francés e inglés.
+
+
+00:07:34
+
+lse posgrados: Entonces, la idea eh bueno, esto puede ser para muchas cosas más, ¿no? Puede ser de francés, inglés, español, inglés, lo que sea, cualquier secuencia a cualquier secuencia. Y eh decíamos que eso funciona bien, pero tenemos un detalle y es que este vector de acá, que lo hemos armado anterior clase eh puede ser un problema puede ser un cuello de botella porque, o sea, esto usualmente funciona bien cuando tenemos secuencias cortas, ¿no? Si yo quiero hacer la traducción de hola, me llamo Fernando, pues no va a ser muy difícil comprimirlo en un vector. Ahora, si le paso un párrafo, hoy vamos a tener problemas, ¿no? que comprimir todo un párrafo en en 10 números, digamos, o sea, es es muy desafiante, ¿no? Lo va a comprimir, pero a lo mejor no lo comprime bien y al momento de generar, pues no va a generar bien la traducción o bueno, lo que sea que tengan que hacer. Es por esa razón que nosotros tenemos que ver la manera de evitar tener este cuello de botella y ahí entra en juego el mecanismo de atención.
+
+
+00:08:36
+
+lse posgrados: Bien, entonces lo que vamos a ver lo siguiente. A ver, voy a tratar de hacer con slide. Me parece como una mancha negra ahí. A ver, no sé si sí. Bueno, no sé por qué aparece así, pero no importa. Bueno, así. Bien, entonces, ¿cuál es la idea? Eh, hasta aquí nos quedamos en anterior clase. La idea ahora es que haya una conexión entre estos dos bloques, pero que sea una conexión, digamos, no sé cómo explicarlo, eh, una conexión que no espere al a este vector. Entonces, lo que va a pasar es que el decoder no va a esperar a que el encoder le dé un vector, sino se va a conectar directamente con el encoder para que se entienda mejor. Veamos esto de acá. Acá, por ejemplo, tenemos un un encoder decoder y aquí usualmente solíamos tener un vector. Aquí esperábamos a que nos dé un vector y a partir de eso recién el decoder generaba. Eso pasaba antes. Ahora ya no vamos a hacer eso.
+
+
+00:09:43
+
+lse posgrados: Ahora el decoder cuando empiece a generar se va a fijar en todo lo que ha pasado en el encoder. Entonces acá, por ejemplo, en la gráfica dice boss. Nosotros sabemos que boss es lo mismo que sos, ¿verdad? Begin of sequence o start of sequence. Sabemos que lo que está pasando aquí es la entrada. Este empieza a generar, bueno, empieza a Sí, bueno, va a empezar a generar, pero para empezar a generar tienen que ver qué ha pasado en el encoder. Entonces, si hacemos zoom aquí vemos que el decoder está yendo a ver qué ha pasado en cada paso que ha dado el encoder. Entonces, el encoder aquí está sacando salidas también en ese momento. Así que acá el decoder se conecta y es una hace una operación. Bien, esa operación puede variar aquí este nodo que ven acá es una operación, aquí hay otra operación y así sucesivamente. Hay muchas operaciones. ¿De quién? Del decoder con cada uno de esos encoders. Ahora, esa operación que se da es la tensión.
+
+
+00:10:45
+
+lse posgrados: Bien, entonces esa tensión puede cambiar. Hay diferentes maneras de hacer la tensión. Creo que una que es muy, digamos, muy común es el dot product, bien, que lo vamos a ver en un momento, pero ahí se da una operación. Entonces, este vector que es del encoder, con este vector que es del decoder hacen una operación y esa operación digamos que me da un valor, no sé, de vamos a vamos a inventarnos a ver. Okay. Un valor de nueve, digamos. Bien, ese valor de nueve que me va a dar acá, eh nosotros lo guardamos ahí. Luego este otro vector con el decoder me va a dar otro valor, digamos que me da uno y así. Cada uno me va a dar un valor. Son valores que no están en probabilidades. Bien, solo es un valor que me está diciendo eh, no sé qué qué tanto bueno, qué tanto de de atención debería darle este de acá, este bloque del decoder, a ese bloque del encoder. Bien, entonces eh al final esto va a ser todo un vector.
+
+
+00:11:52
+
+lse posgrados: A ver, ¿cómo hacemos esta parte? Eh, bueno, dibujar aquí en mid es todo un desafío, así que bien, aquí vamos a tener todo un vector 9 1 0.5 0.5 0.5 3 digamos todo ese vector se lo pasamos a softmax y ahí ya sabemos que softmax lo va a volver una distribución de probabilidad y vamos a tener esto en porcentajes, ¿no? Entonces acá ya no va a ser nueve, va a ser 0.70 70, digamos, ¿no? Y estos van a acomodarse a esos valores. Entonces, acá lo que tenemos es lo mismo, pero en probabilidades. Ahora, esto de acá lo vamos a poner en un vector y ese vector es este verde y esto se lo pasamos y aquí ya va a empezar a generar. Bien, entonces esa es la idea de lo que estamos haciendo aquí en el encoder decoder con attention. ¿Qué ha cambiado? pues ya no esperamos un vector al medio, sino el encoder empieza a preguntar a todos a quién tengo que darle más atención. Eso lo hace a través de un mecanismo de atención que es este punto.
+
+
+00:12:51
+
+lse posgrados: Entonces ahí me da un valor, aquí me da un valor, un valor, un valor, un valor. Y acá me está diciendo, tienes que darle más atención a este de acá, al primero, que sería la primera palabra, ¿no? Que está aquí en ruso, que es I. Entonces aquí en base a eso me va a devolver I. Y así eh va a pasar esto muchas veces. Entonces, primero ya me generó el I, ahora me va a generar el so. Hace la misma idea. Empezamos a generar aquí y se conecta con todo esto y me da, bueno, se da, se realiza una operación y me da valores. Acá todo se lo pongo en un vector, se lo paso a Softmax y Sofmax me dice, "Dale más atención a este de acá, al segundo token." Y eso se lo paso y genera y así sucesivamente. Bien, de esa manera nosotros vamos a ir generando hasta que generemos el EOS. Sabemos que el EOS hace el end of Sequence. Termina todo bien. Esa es la idea de del cross attention.
+
+
+00:13:44
+
+lse posgrados: Ahora se llama cross attention porque la tensión es cruzada del decoder se está cruzando para ver qué pasa en el encoder y a partir de eso me da estas salidas. Bien, eh esa es básicamente la idea. De esta manera nosotros evitamos esperar un vector aquí al medio. Ahora, eh, bueno, antes de continuar, ¿hasta ahí se entendió la idea de lo que estamos haciendo? ¿Tienen dudas? Tal vez
+CARLOS AGUSTIN BERDAGUER: Perdón, a diferencia de los que vimos la clase pasada, acá sí se usa la salida completa, no la última.
+lse posgrados: la salida completa, o sea, ¿te refieres a esas salidas del encoder?
+CARLOS AGUSTIN BERDAGUER: Sí,
+lse posgrados: Sí, sí, claro. Sí, sí, estamos bien.
+CARLOS AGUSTIN BERDAGUER: los otros modelos solo usábamos la última y la pasamos al decoder. Acá sí se usa completo todo lo que lo que genera.
+lse posgrados: Exactamente, exactamente, Carlos. Sí.
+CARLOS AGUSTIN BERDAGUER: Gracias. Yeah.
+lse posgrados: Okay. Bien. Bueno, si no hay más dudas, entonces, ¿qué vamos a ver ahora? ¿Qué está pasando aquí?
+
+
+00:14:48
+
+lse posgrados: ¿Qué qué pasa en estos nodos que estamos viendo ahí? Bueno, lo que pasa ahí es esto, ¿no? Una función de tensión. Entonces, acá podemos ver que a esta función de atención entran dos vectores, uno por parte del encoder y otro por parte del decoder. Ambos entran a la función de atención y aquí me va a dar un valor. Bien, ese valor ya dijimos que puede ser nueve, siete, o no sé, cualquier valor que luego va a pasar a Softmax y se va a ver una probabilidad. Entonces, ¿qué funciones de atención tenemos? Tenemos muchas, ¿no? Tenemos aquí el Dot Product, que es el que les decía, el más común, ¿verdad? El el que ustedes usan en Nampi en NP.D, pues es Dot Product, el bilineal que es similar pero con una matriz de pesos y acá eh multilayer perceptivación. Bueno, multier percept es una mini red neuronal, ¿no? Entonces puede ser cualquiera de estas tres opciones lo que podamos usar ahí. Bueno, de hecho hay más, ¿no? Estas son las clásicas.
+
+
+00:15:42
+
+lse posgrados: Me imagino que hay muchos más papers, pero usualmente el que más se usa es el dot product. Y bien, eso es todo. Con eso ya hemos hecho el mecanismo de atención a nuestro encoder decoder. Bien, ahora es un poco más eficiente que lo que hemos visto en la anterior clase. En resumen, hemos empezado eh repasando lo que habíamos visto anterior clase, donde vimos que podemos armar un encoder con una con una arquitectura clásica, ¿no? La Recural Neetwork o la convolutional network. El decoder, lo mismo, podríamos haberlo armado con una recur network o una convolution network. Y la conexión que había entre estos dos era un vector fijo, ¿verdad? era un vector que era el resumen que el encoder me estaba dando. Bien, eso pasaba eh en este sequence sequence clásico, ¿no? Lo que hemos visto anterior clase y lo que hemos visto hoy al inicio. Ahora lo hemos mejorado un poco. Hemos mantenido que el encoder y que el decoder sean arquitecturas clásicas, pero ahora ya no está esperando un vector de tamaño fijo, sino hay una conexión entre esos dos a través de un mecanismo de atención.
+
+
+00:16:55
+
+lse posgrados: Lo acabamos de ver, ¿verdad? es una tensión cruzada porque va del decoder al encoder. Bien, entonces interactúan los dos para darnos un resultado. Ahora, eh aquí entra una buena pregunta, ¿no? Y si atención es tan bueno, ¿por qué no aplicamos atención a todo? Y justamente eso es lo que pasa. Si nosotros aplicamos esa ese mecanismo de atención y lo reemplazamos a lo que teníamos antes, es decir, que nuestro encoder ahora sea tensión, que nuestro decoder sea tensión y que la interacción también siga siendo atención, pues vamos a armar un transformer. Bien, esa es la idea del transformer. armar otra vez lo mismo que le hemos hecho anterior clase, un encoder decoder, pero reemplazar esas arquitecturas clásicas y poner mecanismos de atención. De esa manera vamos a armar un transformer. Bien, entonces así podemos tener esto de acá. Bien, ahí tenemos el transformer, que es un eh bueno, creo que esto puedo así mejor. Okay, entonces tenemos ahí un transformer que es un encoder decoder. Aquí podemos verlo visualmente, ¿no?
+
+
+00:18:04
+
+lse posgrados: Aquí está el encoder y aquí está el decoder separados y unidos por una línea. Y bien, ¿cuál es la diferencia? Bueno, hay una pequeña diferencia, yo diría. Lo demás ya lo han visto acá. La diferencia es que no usamos secure network ni convolutional network. Usamos attention, multiad attention y más que multiad attention. Bien, ambos tienen como corazón el self attention, ya sea el self attention normal o el enmascarado. Eso es lo nuevo. Lo demás ya lo conocen. Eh, esto de la de la conexión residual, eh, lo han visto antes, ¿verdad? Lo vieron en Resnet. Luego la normalización, ya saben que es una normalización. El fit forward, básicamente un MLP, una capa lineal. Bueno, una capa lineal es una Dens Softmax, una función de activación. Bien, entonces eh lo lo nuevo es eso de atención y luego acomodar todo, ¿no? Para que funcione bien. Entonces, lo que vamos a hacer ahora es eso. Vamos a ver a detalle cómo cómo funciona este transformer y qué hacen esos bloques y después vamos a ver el puente entre Transformers y un Llm entrenado.
+
+
+00:19:27
+
+lse posgrados: Bien, entonces denme un segundo. Ahí. Bien, entonces para empezar a entender estos bloques naranjas, que son lo más importante, tenemos que hablar de self attention. Bien, el set attention es una, bueno, es el mecanismo que que nos va a ayudar a poder realizar todo lo que estamos mencionando. Entonces, ah, a ver cómo podemos darle una buena introducción a Attention. A ver, voy a tratar de buscar aquí un bolígrafo para explicarles cómo se hace esto. Aquí lo encontré. Eh, okay. Mi tableta, así que creo que va a ser mucho mejor si utilizo esto. Bien, entonces, ¿cuál es la idea? Ah, ya lo tengo aquí. Bien, la idea es recordar los ings. Bien, con eso yo creo que se va a entender a self attention. Entonces, recordémos en Verings hace, bueno, ya tres clases atrás. No, sí, sí. Bueno, en la clase cinco, la primera clase que tuvimos conmigo, habíamos hablado de Berings. Decíamos que hay tres tipos de el clásico, el moderno, eh, sí, digamos, el moderno y el actual, digamos.
+
+
+00:21:22
+
+lse posgrados: Bueno, no sé si Bueno, no importa, tenemos esos tres tipos de beings. El clásico, bueno, para no complicarnos, ahí está el Bag of Wars, ¿verdad? Y hay muchos más, pero Bags y muchos más. El moderno deep learning, deep learning based, voy a poner DL based en deep learning y el actual que está basado en Transformers. Bien, entonces sabemos que el clásico pues tiene sus cosas buenas y malas, ¿no? La buena es que es muy sencillo de hacer, lo malo es que no es representativo, o sea, es representativo, pero muy pobremente es representativo. Entonces, acá ya sabemos cómo armar eso. En el based tenemos world to back y Glove como los más conocidos, ¿no? Entonces estos dos son buenos en beings porque manejan deep learning. Entonces, hay un conocimiento adquirido, ¿no?, a través de de esa red neuronal que han usado tanto dentro de Word tob como de Glow. Bueno, de hecho creo que es es una aclaración eh de estos dos, los dos no son tan, bueno, uno de estos dos no es tan deep learning, ¿no?
+
+
+00:22:34
+
+lse posgrados: Este word to back sí usa redes neuronales, este no usa redes neuronales, esto usa optimización, así que eh muy deep learning tampoco es glow, pero funciona bien. Entonces, lo que nos interesa es que estos en son buenos, mucho mejores que estos clásicos. Ahora, eh también tiene sus detalles, ¿no? Si bien son buenos, lo malo es que losings que maneja no son contextuales. Entonces, por ejemplo, digamos que yo tengo eling de banco, ¿no? Eso creo que les había comentado. Igual tenemos el de banco y eling de banco es un fijo, digamos 1 digamos 0 2 7 8. Bueno, ese es ese es el vector, ese es el embeding, digamos, de banco según Word to B. Entonces ahí tenemos un vector que sí significa banco, que sí ha sido probado, que sí ha sido entrenado, pero cuando lo usamos en una oración tal vez no es tan representativo como nos gustaría que lo sea. Por ejemplo, si yo digo, eh, mañana voy al banco a retirar eh, no sé, mi sueldo. Ahí pues funciona bien Banco, porque Banco en su entrenamiento pues ha estado cerca de muchas palabras que presentan en un contexto, no sé, de la banca, de dinero.
+
+
+00:24:03
+
+lse posgrados: ¿Verdad? Financiero, un contexto financiero. Entonces, si yo uso mañana voy al banco a sacar dinero, entonces está bien, eling se adecúa eso porque estás representando ese tipo de banco. Ahora, si yo digo, eh, mañana te banco en el partido, bueno, ahí la cosa ha cambiado, ¿no? Ahora banco ya no significa algo financiero, sino ahora significa apoyo, pero el ing sigue siendo el mismo. Entonces, ahí tenemos un problema, ¿no? no es un embering contextual. Entonces, eh, ¿qué podemos hacer? Bueno, lo que podemos hacer es enfocarnos en los embedings actuales que, bueno, nos dan los Transformers. En el caso de banco, eh, ¿qué va a hacer el Transformer? Va a agarrar el embeding y con el self attention lo va a adecuar poco a poco al contexto. Esa es la idea de de un embeding contextual. Bien, entonces aquí nosotros en los actuales usamos eso, contextual embedings. Entonces aquí los embedings van a cambiar de significado acorde a contexto. Entonces acá, por ejemplo, tenemos she's eating a green apple.
+
+
+00:25:13
+
+lse posgrados: Bien, ahí cada palabra, bueno, vamos a pensar por ahora que cada palabra es un token, pero cada palabra como token eh va tiene su embeding, ¿no? Entonces, cada uno de estos tiene su embeding y por ejemplo el embeding acá de eating va a ver todo lo que está alrededor bien porque estamos en self attention y el mismo nombre lo hice, atención así mismo, ¿verdad? Entonces el embaring the eating va a ver a quién tengo que darle más atención de todas esas palabras. Bueno, tengo que darle más atención a Apple. Entonces va a ajustar sus valores para darle más atención a Apple, porque Igin se refiere a Apple, ¿no? Ella está comiendo una manzana verde. ¿Qué está comiendo? Una manzana. Y así cada palabra va a dar atención a ciertas palabras. Por ejemplo, e in apple y e a green no le da tanta atención, ¿no? Ahí dice low attention porque no se refiere a verde, se refiere la manzana, entonces la tensión es baja. En cambio, Green sí le va a dar una tensión alta a Apple, porque se refiere a Apple.
+
+
+00:26:12
+
+lse posgrados: Entonces, cada palabra se está adecuando en el contexto, ¿no? ¿A quién tengo que darle más importancia de todas esas palabras? Y se va y se van a preguntar entre sí mismos. Por eso es self attention. Entonces, las palabras que están dentro de una oración se preguntan a sí mismo, ¿a quién tengo que darle más atención? y así vamos ajustando sus representaciones. Entonces ahí lo menciona, ¿no? Cada token atiende a otros tokens de la oración, asigna distintos niveles de importancia porque hay unos que importan más para ese determinado token. Y va a utilizar esa información para construir una nueva representación contextualizada contextualizada de sí mismo. Justo lo que decíamos, ¿verdad? Entonces, ya no es un vector fijo de sino es uno que se está contextualizado. Bien, esa es la idea de lo que estamos haciendo. ¿Se entendió la idea de selfension? ¿No tienen dudas? Tal vez hasta aquí. Sí, Gonzalo.
+Gonzalo Rodriguez: Sí se entiende el concepto. Lo que no me queda claro es cómo cómo Etin aprende que tiene que ser Apple a lo que le tiene que dar más atención que a Green.
+
+
+00:27:20
+
+Gonzalo Rodriguez: O sea, ¿cuál es la operación o cómo logra determinar que a cuál le tiene que dar más atención? M.
+lse posgrados: Okay, esa es una buena pregunta. Gracias, Gonzalo. Y es justamente lo que vamos a ver ahora, cómo funciona el mecanismo de batension.
+CARLOS AGUSTIN BERDAGUER: Por otro lado,
+lse posgrados: ¿Cómo estás?
+CARLOS AGUSTIN BERDAGUER: perdón,
+lse posgrados: Sí, Carlos.
+CARLOS AGUSTIN BERDAGUER: quedan embedings de diferentes embedings de la misma palabra.
+lse posgrados: Eh, sí, sí, sí. O sea, no es que quedan diferentes envenings de la misma palabra, sino que se aprende una matriz de pesos y cuando multiplicas esa matriz de pesos te va a dar un
+CARLOS AGUSTIN BERDAGUER: No, no.
+lse posgrados: nuevo esa es la idea,
+CARLOS AGUSTIN BERDAGUER: No.
+lse posgrados: pero lo vamos a ver en un momento. Bien, entonces, ¿cómo hacemos esto? Vamos a hacerlo a través de querer keys y values. Entonces, para entender los queries, keys y vales, vamos a otro ejemplo. Okay. Bueno, ah, ¿recuerdan las guías telefónicas? Eran unos libros grandes, ¿verdad?
+
+
+00:28:17
+
+lse posgrados: Entonces, en las guías telefónicas nosotros podíamos buscar los números de las personas. Entonces, ahí, ¿qué podemos hacer? Tenemos algo así como, a ver. Okay, denme un segundo que el cable se desconecta. Ahora sí. Bien. Entonces, ¿cuál es la idea? Vamos a poner aquí query. Lo vamos a poner con los mismos colores. Azul, amarillo. Okay. Query, he y vale. Okay, podemos ponerlo todo completo, ¿no? Vamos a ponerle query. Voy a ponerle con para acá key y value. Bueno, yo tengo los tres. Query key value. En mi ejemplo, mi query va a ser, ¿cuál es el número de Fernando Silva? Bien, entonces aquí pongo, ¿cuál es el número de Fernando Silva? La llave, ¿qué va a hacer? Bueno, yo voy a entrar a ver el libro, ¿verdad? Ese ese libro de esa guía telefónica. ¿Y cuáles son las llaves y valores? Bueno, las llaves van a ser los nombres, ¿no?
+
+
+00:29:49
+
+lse posgrados: Entonces, aquí las llaves son los nombres y los valores van a ser los números. Bien, entonces voy a abrir el libro y busco en base al apellido, ¿no? Que sea s. Entonces busco en el libro diferentes nombres. Entonces al principio hay digamos Salinas Juan y Salinas Juan tiene un número y ese número es el 55. Luego está eh Selene, digamos, bueno, no están conocidos. Serrano, Serrano Juan, digamos. Y Serrano Juan, su número es el 666. Y luego está Silva, Silva Fernando. Si número es el 777. Entonces, ¿qué vamos a hacer? Bueno, esto de acá nos va a molestar si no hacemos algo. Si quiero copiar, vo copiar todo esto. Bien, entonces nos quedamos ahí. Ahora, eh, eso es lo que tenemos en la guía telefónica. Entonces, decíamos que nuestro query es buscar el número de Fernando Silva. Entonces, aquí tenemos un query. Lo voy a poner aquí como Q. Y el query pregunta al primero, ¿eres Fernando Silva? Ahora, el primero, ¿quién es?
+
+
+00:31:20
+
+lse posgrados: Es el nombre. ¿Qué decíamos que era el nombre? La llave, ¿verdad? Entonces, este de acá es la llave. Es un key. Tiene sentido, ¿verdad? Porque yo si quiero buscar el número de alguien, o sea, primero tengo que buscar por nombre, no por el número. Si supiera el número, no lo buscaría. Entonces, pongo aquí query, eres el eres Fernando Silva. Y el K me dice, "No, soy Salinas Juan." Entonces yo le digo, "No, no, no me interesa, la verdad. Quiero saber el número de Fernando Silva. Entonces, le voy a poner aquí un cero. Luego acá, ¿eres Fernando Silva?" Le vuelvo a preguntar a otro ki, solo estoy preguntando los Kiss. Entonces, aquí me dice, "No, yo tampoco soy Fernando Silva, soy Serrano Juan." Ahora le pregunta al de abajo, "¿Eres Fernando Silva?" Sí, soy Fernando Silva. Okay, voy a ponerle uno en el sentido de tengo que dar importancia a esta persona, ¿verdad? Porque esa es la persona que me interesa.
+
+
+00:32:15
+
+lse posgrados: Entonces, ya que tengo aquí lo que estaba buscando, ¿qué voy a hacer? Lo que voy a hacer es multiplicar los valores por esa tensión que yo les estoy dando. Entonces, acá el valor de Salinas Juan era 555, aquí de Juan era 666 y de Fernando Silva era 777. Entonces, para agarrar lo que me interesa, pues voy a multiplicar el valor con lo que le dije, con lo que le he dado yo, ¿verdad? Con el query. Entonces, aquí multiplico esto con esto, esto con esto. Eso, ¿qué significa? Que el primero adiós, el segundo adiós y el tercero bien. Entonces, voy a obtener el 77, ¿verdad? Porque aquí lo multiplico con uno y me devuelve el número de Fernando Silva. Esa es la idea del self attention. Ahora, como ejemplo, Entonces, nos quedamos con la idea de que hay un query, hay un key value. El query pregunta a los keys, el key le dice qué, o sea, si puede ayudarle o no puede ayudarle. En este caso era drástico, ¿no?
+
+
+00:33:17
+
+lse posgrados: Porque estaba buscando a Fernando Silva, no me interesaban los otros nombres. Pero cuando veamos en el ejemplo del self atención, pues no es tan drástico, no es cero, sino puede ser 0.7 o 0.2 dos o no sé, un valor, no no va a ser cero. Ahora, esos valores que he puesto aquí, 001, los multiplico por, bueno, esos valores de la llave, ¿no? Lo multiplico por el valor que estamos buscando y eso me va a decir lo que estoy encontrando, o sea, lo que me interesa, ¿verdad? Entonces esta idea es la misma que se maneja en self attention. Entonces yo para poder hacer el self attention necesito eso. Query key value. El query representa lo que el token está buscando. El key representa qué tipo de información ofrece un token y el value la información. Bien, entonces lo que voy a hacer es eso. Quedémonos con esa idea. Query key value. Voy a venirme aquí. ¿Cómo voy a crear ese quer value en el contexto de edadings? Bueno, lo que yo voy a hacer es lo siguiente.
+
+
+00:34:18
+
+lse posgrados: Primero voy a obtener embedings base. Los embings base que podemos ver acá son los que están en verde. A ver, voy a copiar. A ver, aquí bien. Losings base que tenemos son los verdes. Entonces, originalmente estos son los enings que yo tenía. no están contextualizados, ¿no? Entonces se ven así. Ahora, basándonos en el color, tengo este embing. Aquí también los estoy usando. Entonces, digamos que ahora me estoy enfocando en el embeding de cut. Bueno, esto que está en verde es su embingarme tres matrices. Tres matrices de pesos. una matriz de pesos para los queries, otra matriz de pesos para los keys y otra para los values. Ahora, como son pesos, significa que esa matriz se va a ir ajustando. Bien, entonces no es una matriz que se va a prender. Ahí está el detalle. Ahora yo multiplico este W querer con el CAT y me va a dar este embaring. Ese embing es el embing en modo query.
+
+
+00:35:32
+
+lse posgrados: Bien. Entonces, cada embeding va a tener sus tres modos. su modo query, su modo key su modo value. Entonces, acá tengo el el el cut en modo query, el cut en modo key en modo value. Bien, ¿cómo he obtenido eso? Multiplicando con esta matriz. Y lo mismo voy a hacer con otros otras palabras, ¿no? Voy a poner aquí ahora doc, digamos. Entonces, doc se va a multiplicar con esa matriz, con la con cada una de esas tres matrices y voy a tener sus diferentes modos. ¿Cuál equivale? De ahí salen los cuerquivalios. Bien, ahora, ¿qué es lo que sigue? Bueno, lo que sigue es hacer un hacer una etapa de self attention. Entonces, si venimos acá en esta imagen, le tocó justo a Cat. Cat está en modo pregunta, los demás están en modo respuesta. Lo mismo ha pasado con so, lo mismo ha pasado con I y lo mismo va a pasar con on y con mat. Entonces, ahora le tocó a Cat. Entonces, Catra y como está en modo pregunta se va a transformar en querer entonces Cat se ha transformado en querer y cómo se ha dado este cambio pues sabemos nosotros que así, ¿verdad?
+
+
+00:36:44
+
+lse posgrados: Lo he multiplicado al CAT con esta matriz y me dio este query. Entonces, ahora está en modo query. Así se dio ese cambio de verde a azul. Ahora, aquí va a pasar lo mismo que pasaba en la guía telefónica. Decíamos que es la misma idea, pero no tan drástico, ¿no? Entonces acá Cat va a preguntar, ¿a quién tengo que darle más atención? Entonces aquí haces esa operación. Este punto, todos estos puntos que ven es eso. Tengo que darte mucha atención a ti, ¿o no? Entonces, el primero le dirá, "Sí, dame atención, pero no tanto." Digamos que la operación que va a ahí es tres. Con este se va a dar una operación de, no sé, siete, con este dos, con este tres y con este un. Entonces tengo un vector ahí que dice 3,7,23,1. Todo eso se lo pasa Softmax. Softmax lo vuelve en probabilidades. Luego, ¿qué sigue? Esas probabilidades que he obtenido, voy a multiplicarlas con los valores. Entonces, voy a borrar esto para para ver esa parte.
+
+
+00:37:45
+
+lse posgrados: Bien, aquí yo tengo todo en softmax. Y ahora, por ejemplo, el primero era tres, ¿verdad? Aquí digamos que me va a dar 0.20. Entonces este 0.20 lo voy a multiplicar con ¿quién? Con su valor. Lo mismo que hacíamos antes en la guía telefónica, ¿verdad? Solo que en la guía telefónica era drástico. Decíamos, "Ah, no, no me vas a ayudar." Entonces, cero, ¿verdad? Aquí es lo mismo y ese cer0 lo multiplicáamos por su valor, entonces anulaba el valor porque no era lo que me me iba a ayudar a mí. Así que la misma idea acá. Bueno, aquí le digo que me me importa, bueno, debería debería darle una importancia de 0.20%. Entonces, eso lo multiplico por su valor y aquí igual lo mismo. Digamos que esto es 0.7 lo multiplico y así sucesivamente todos estos. Y todo ese resultado lo voy a poner en este vector y ese vector me va a ayudar para actualizar el cut. Entonces ahora el catto, ¿no? Porque ha preguntado a todos, ¿a quién tengo que darle más atención?
+
+
+00:38:44
+
+lse posgrados: Todos le han respondido, ha pasado por softmax y su contexto ha actualizado. Ahora, obviamente esto al inicio no lo va a hacer bien, ¿no? Aquí, por ejemplo, Cat está dando atención a so. Bien, en base a esta oración pues sí digamos tiene un poco de sentido, pero eh no va a ser así. Por ejemplo, acá podía dar darle mucha atención a EOS y lo más probable es que pase eso, que al inicio Cat de atención a EOS y a los demás no les de atención, digamos. Entonces, aquí CAT se va a contextualizar solo para EOS. Luego va a ser la tarea que tengan que hacer y le va a ir mal. Entonces, ¿qué va a pasar? Se van a actualizar los pesos, ¿verdad? ¿Qué pesos se van a actualizar? Estos de estas matrices. Entonces, la representación de querer key value va a mejorar. La próxima que Cat pregunte va a haber una mejor respuesta y así poco a poco esto va a ir mejorando, mejorando hasta que lleguemos a tener enverings contextuales que sean eficientes.
+
+
+00:39:43
+
+lse posgrados: Bien, esa es la idea. Hasta ahí, ¿qué tal? ¿Se entendió cómo funciona eso de selfenso? ¿No tienen dudas? Sí, Walter. Yeah.
+Walter Sotelo: Una duda, esa las matrices de querer key y value son e para que se me fue e son capas de la propia red o qué son.
+lse posgrados: Sí. A ver, es que no eh es una buena pregunta,
+Walter Sotelo: Ok.
+lse posgrados: ¿no? Sí, son capas de pesos, pero ahora no es tan red neuronal como antes teníamos, pero sí son capas de pesos, son pesos en realidad, ¿no? Son matrices de pesos. Entonces, en el proceso de aprendizaje son valores que van a ir modificándose. Ahora, eh, no digo que son capas así como las redes, porque ahora ha cambiado un poco el contexto, no estamos hablando de una arquitectura clásica, pero son una matriz de pesos,
+Walter Sotelo: Okay, okay. Está bien, está bien, está bien. Gracias,
+lse posgrados: ¿no? De nada. Bien, s bueno, esa esa parte es un poco complejo, ¿no?
+
+
+00:41:02
+
+lse posgrados: Es eh o sea, yo entiendo, estábamos acostumbrados a ver redes neuronales, ¿no? Y esto en realidad es una red neuronal, pero es es que es un poco más complejo de verlo, ¿no? No no es como la red clásica, pero bueno, son pesos. Entonces, eh de esa manera vamos a ir ajustando el estos embedings contextuales, ¿no? Entonces todo lo que hemos mencionado acá es lo mismo que está acá. Bien, está en fórmula. Entonces, acá la fórmula está añadiendo algo que no teníamos antes y era eh esta escala usando la dimensión de K. Pero bueno, eso es un un valor que se pone para evitar valores demasiado grandes, ¿no? Pero más allá de eso es una escala. Entonces, si nos quedamos con la fórmula sin este sin esta raíz de la dimensión de K, es lo mismo que hemos visto hace rato. Un query que va a preguntar a los keys a quién tengo que dar la atención de esa de esa pregunta. Yeah. salen valores, esos valores se lo pasamos a softmax y el resultado lo multiplicamos con los valores, ¿verdad?
+
+
+00:42:10
+
+lse posgrados: Con los es lo mismo que hemos hablado hace rato, solo que en una fórmula. Bien, entonces eh este es el mecanismo de atención que vamos a usar en el self attention. Ahora, esto como tal ya viene implementado, ¿no? Si ustedes utilizan queras, digamos, pues ahí hace exactamente lo mismo. Eh, ese es el layers. atención que podr eh que podrían utilizar ustedes. Entonces, eh esto del self attention, ¿les recuerda algo de Recur Neal network? Tal vez alguna algún tipo de Recural Neal network. ¿Recuerdan cuál es el que pregunta a todos? Había un tipo de recur network. A ver, ahí es la arquitectura básica, luego hay una regiona network que ve en ambos sentidos y hay otro que que tiene múltiples capas. Gru. Okay. No, no es el gru, o sea, el grw es es un tipo de arquitectura, pero una pequeña modificación que se le puede hacer es que sea bidireccional, ¿verdad? ¿Recuerdan eso de la bidireccionalidad? Entonces, vamos a poner aquí. Ah, okay.
+
+
+00:43:58
+
+lse posgrados: Tengo aquí mi red neonal. Esta es la vanilla, ¿no? Bueno, en realidad al final podemos convertirlo como queramos, ¿no? Así se ve la vanilla, la red neuronal más sencilla. Bueno, la red neunal recurrente más sencilla. Vanilla RN. Lo voy a complejizar un poco. ¿Qué voy a hacer? Voy a agarrar todo este dibujo, hago copy, pongo aquí un paste y ahora voy a construir una LCTM. Sabemos que el GRW es básicamente un LCSTM resumido, ¿no? Porque igual manejar las compuertas, etcétera. Entonces, ¿cómo lo vuelvo a esto? Un LSTM. Aquí le pongo otra flecha, ¿verdad? Es el carril de información. Bueno, la celda, ¿verdad? la el estado de la celda, bueno, no importa, eso es lo que ayuda a que las gradientes fluyan mejor. Bueno, esa esa parte de diferencia del abanilla, RCM al final es internamente qué es lo que está cambiando y agregar más flechas, etcétera, pero al final sigue siendo una RN. Ahora, si nosotros queremos, perdón, podemos hacerlo un poco mejor.
+
+
+00:45:10
+
+lse posgrados: Por ejemplo, el vanilla sin necesidad de volverlo lm nosotros podemos agregar una flecha que vaya hacia atrás. Esa flecha que va hacia atrás no es back propagation, sino es ver la relación de las palabras en un sentido contrario. Entonces, la flecha que está en negro está viendo cómo se relacionan las palabras de izquierda a derecha y la otra va de derecha a izquierda, no es bar propagation. Entonces, de esos dos vamos a tener una representación que es mucho más rica, ¿no? Mucho más fructífera. De las líneas negras que tenemos ahí vamos a tener vectores, ¿no? Eh, bueno, no sé cómo creo que podemos buscar aquí un dibujo que creo que va a ser mucho mejor para que vean por qué es muy bueno hacer bidrection al RN. Hay un una imagen muy buena que muestra cómo los vectores aquí, bueno, creo que esto es esto justamente, pero creo que hay mucho dibujo ahí, quizás sea un poco complicado, ¿eh? Bueno, sí. Bueno, no importa. Lo vamos a dibujar aquí. Entonces, de estas representaciones que estamos jalando en en negro, a ver, estas representaciones que estamos jalando en negro nos da un vector, ¿verdad?
+
+
+00:46:39
+
+lse posgrados: Ese es un vector. Ese vector, ¿qué es? Es la información de cómo esto está fluyendo de izquierda a derecha. ¿Recuerdan que eh hablábamos de de qué valor es este, verdad? Decíamos, cuando definimos una RN, le ponemos 64. ¿Qué significa 64? Bueno, ese 64 significa el número de de celdas que tienes en esos vectores. Entonces, como son dos flechas, entonces aquí también tienes otra representación. Entonces, al final vas a tener dos representaciones, así que tu vector es más grande, ¿verdad? Porque combinas esos dos y utilizas eso y por eso es mucho mejor cuando hacemos bidireccional. Y esta idea también aplica al LCSTM, al grw. Bien, entonces en este caso hemos armado una bidireccional vanilla RN. Bien, entonces esto es muy útil cuando ustedes quieren hacer una representación, bien, o sea, quieren tener un vector que represente muy bien a toda su secuencia de datos. Y si buscan ustedes acá encoder decoder, van a ver algo interesante. Encoder decoder clásico, digamos. Ah, es con S doble S. Eh, acá.
+
+
+00:48:00
+
+lse posgrados: A ver, esto es uno. A ver, uno. que muestre algo que quiero mostrarles. Ah, ya sé. Vamos a poner así LCSTMs. Usualmente se usan LSTMs para encoder decoder. Hm, curioso que no aparezca algo que quiero mostrarles, pero estoy seguro, muy seguro que en alguna de estas gráficas les va a mostrar un detalle interesante. Okay. Pero igual ustedes pueden buscarlo con calma, pero lo que quiero decirles es que cuando nosotros amamos un encoder de coder, que ya sabemos cómo funciona, la parte del encoder casi siempre es bidireccional, ¿bien? Porque se supone que ahí es donde tienes que entender lo mejor posible toda la secuencia. ¿Y qué mejor que hacerlo en ambas direcciones? Eso pasa en el encoder. En el decoder no se usan bidireccional STM. ¿Por qué? Porque nosotros queremos que el decoder aprenda a generar, ¿verdad? O sea, no tiene que saber el futuro, tiene que generar en base a lo que ya sabe. Entonces, solo toma en cuenta el pasado y nosotros ponemos ahí un bidoreccional, no tendría sentido porque el vidriaccional necesita ver todo con todo, la secuencia completa.
+
+
+00:49:20
+
+lse posgrados: Bien, entonces ahí hay una diferencia, ¿verdad? Entonces, siguiendo con esta idea, nuestro self attention es básicamente un bidirectional, no es lo mismo, pero digamos en en la práctica, en cómo va viendo las relaciones, pues es muy similar porque hemos hemos dicho que el self attention pregunta a todos a quién tengo que darle más atención. Es lo mismo que hace el bidirectional, ¿verdad? Preguntar a todos, ¿cómo están relacionados todos con todos? Entonces, esto se usa en la parte del encoder del transformer. Entonces, si vemos acá el transformer, dice multihead attention. Igual, bueno, dice multihead attention, pero es lo mismo que decir multiad self attention. Bien, habla del self attention. En cambio, aquí dice masket multi attention, o sea, lo he enmascarado. ¿Por qué ha enmascarado lo que teníamos antes? Porque no puede ver el futuro. La misma idea, ¿verdad? Lo que les decía hace rato, no usamos bidirecional LSTM para el decoder porque no puede ver el futuro. Lo mismo aquí, no vamos a usar el self atensi normal para el decoder porque no puede ver el futuro.
+
+
+00:50:26
+
+lse posgrados: Entonces acá menciona lo mismo, ¿no? Aquí el encoder es como el bidirectional, bla bla bla, pero el decoder no puede usar el el self attention porque no puede ver el futuro. Entonces vamos a enmascarar el futuro. Visualmente pues es así. El self attention ve todos con todos. El masket solo va a ver lo que ha pasado atrás. Lo demás lo vamos a enmascarar. como poniendo valores bajos. Aquí va a ser menos infinito, menos infinito, menos infinito. Así lo vamos a enmascarar. ¿Por qué hacemos eso? Porque como les comentaba, el más que self attention está forzando a que el modelo aprenda las representaciones en base a lo que ha visto antes. Bien, es una de forzar a que aprenda eso y en base a eso vaya generando el siguiente token. Bien, por eso le estamos forzando el enmascaramiento. Entonces, siguiendo la lógica de dato, se vería así. Ahora, sou le toca preguntar y va a preguntar solo a los que ya han pasado. A los demás no, porque están enmascarados.
+
+
+00:51:26
+
+lse posgrados: Bien, esa es la idea del más que self attensión, la misma idea de self attensión, pero sin poder ver el futuro. Hasta ahí, ¿qué tal? ¿Se entendió la idea del Masket? Bien, gracias, Carlos. Gracias, Walter por el feedback.
+Gonzalo Rodriguez: Eh, no, no me quedo claro por qué solamente ves los del pasado y no no los del futuro. ¿Qué logra con eso?
+lse posgrados: Eh, justamente eso se aplica porque queremos que el la parte del decoder que va a usar el masket aprenda a generar palabras. Es lo mismo que pasa con el decoder que hemos visto en anterior clase. Por ejemplo, acá, acá, por ejemplo, el decoder, ¿qué hacía? te generaba un texto o una palabra en base a lo que había visto antes, ¿no? Por ejemplo, para generarte am solo había visto el, no había visto el anto y demás, ¿verdad? Solo se basaba en lo que había pasado antes. ¿Por qué? Porque si supiera toda la oración no tendría sentido, ¿verdad? O sea, ya estaría estaría haciendo trampa, no estaría aprendiendo a generar.
+
+
+00:52:43
+
+lse posgrados: Es la misma razón. Entonces, acá nosotros en el en el masket estamos haciendo básicamente esa misma idea. Estamos diciéndole, "Aprende las representaciones contextuales, pero no tomes en cuenta lo que va a pasar en el futuro, porque tú tienes que aprender a generar ese futuro. De esa manera va a aprender a generar nuevas palabras." Esa es la idea del más.
+Gonzalo Rodriguez: Está bien, se entiende.
+lse posgrados: Genial. Gracias Gonzalo. Bien, entonces esa idea pues lo tenemos aquí. Aquí dice multihead attention, eso es el self attention. Aquí dice masket multihead attention, es el enmascarado que acabamos de decir. Y acá dice multihead attention. Bueno, ese es el anterior. Bueno, ¿por qué tenemos aquí dos diferentes? Porque aquí este va a aprender a generar y este se va a conectar el generador con el el encoder. Bien, entonces eso vamos a ver en un momento. Bien, esa es la idea de todo esto. Entonces esos dos bloques son lo más importante y lo demás ya es no diría que es un relleno, pero ya es complementario.
+
+
+00:53:50
+
+lse posgrados: Bien, entonces tenemos un encoder que se enfoca en la representación, que es este primer bloque y un decoder que se enfoca en la generación. Ahora eh nosotros vamos a usar como queramos estos bloques para armar un LLM. Entonces, por ejemplo, si yo quiero solo un LLM que me ayude a las representaciones, por ejemplo, para armar RACS, que vamos a armar la próxima clase, necesitamos buenas representaciones vectoriales, ¿no? Entonces, ¿cómo puedo obtener una buena representación vectorial? Es decir, ¿cómo obtengo un buen embeding? Si yo quiero tener buenos embedings, debería enfocarme en lls encoders. ¿Por qué? porque ya sabemos que los encoders nos dan buenas representaciones. Ahora, yo quiero un LLM que me ayuda en la generación de texto. Por ejemplo, GPT. ¿Qué uso? Uso un decoder. ¿Por qué? Porque el decoder sabemos que su base es eh está enmascarando el futuro, ¿verdad? Entonces, es generativo, va a aprender a generar la siguiente palabra. Entonces, yo usaría un decoder. Ahora, si yo quiero utilizar algo que maneje eh algo que sea sequence to sequence, que maneje una secuencia y te dev una secuencia, usaría toda la arquitectura.
+
+
+00:55:02
+
+lse posgrados: Ahora, eso ya es medio medio trivial, ¿no? Porque, por ejemplo, GPT, GPT hace eso, ¿verdad? Recibe una secuencia y te devuelve una secuencia, pero es un decoder. Bien. Entonces, ¿dónde quedó esa idea de que si yo quiero recibir una secuencia y devolver una secuencia, debe usar estos dos bloques? Bueno, queda un poco en el pasado porque ahora los decoders pues han sido entrenados con texto masivo, entonces han superado tanto al encoder decoder como también el encoder en muchas tareas. Bien, por eso esta parte de encoder decoder juntos ya no es, creo, tan llamativa, ¿no? Antes sí era, tenía su lado interesante, ¿no? Pero ahora yo diría que el decoder le ha superado. Entonces, así podemos armar un árbol, un árbol del Lelms. Bueno, este árbol está un poco desactualizado, ¿no? Es hasta el 2023. Hoy en día pues hay muchos más modelos. Está Dipsic, Quen, GPT6, no sé, están bueno, no sé, muchos modelos. Aquí en el árbol podemos ver que hay una rama que dice encoder only.
+
+
+00:56:11
+
+lse posgrados: Bueno, el encoder only son modelos que han usado solo el encoder, como dice el nombre. Ahí tenemos Bert, eh Alberta, Electra, etcétera. Son Llms que solo usan el encoder, solo usan el multiad self attention. Luego tenemos la rama grande que es la decoder only. Ahí tenemos desde GPT1 hasta bueno, hoy en día de etcétera. Ahí tenemos muchos modelos que son decoder que solo usan el masket multiension. Y al medio tenemos el encoder decoder que utilizan los dos bloques juntos. Bien. Y bueno, ahí hay unos técnicas interesantes que, como les digo, funcionan, pero personalmente creo que los decoder ya hacen la tarea mucho mejor que estos. Bien, entonces de esa manera nosotros podemos armar estos LLMS. Ahora vamos a ver cómo cómo se da ese proceso en el en cada arquitectura. Ya entendemos para qué sirve cada arquitectura, ya entendemos cómo podemos separarlo. Entonces, ¿cómo funciona internamente a grandes rasgos? Bueno, primero hay que ver sobre el positional encoding. Bien, el positional encoding eh, como dice el nombre, va a ayudarnos a a codificar la posición que hay de una palabra en una secuencia.
+
+
+00:57:39
+
+lse posgrados: Entonces, eh, okay, para entender esto de push encoding y por qué antes no hablábamos de esto. Si recuerdan, cuando nosotros hacíamos recural networks, bueno, cuando lo hacían con Josely, nosotros le pasábamos una secuencia y la red, digamos, la LCTM ya sabía el orden, ¿verdad? Sabía el orden porque era secuencial, o sea, yo le decía, "Hola, me llamo Fernando Silva." Primero recibía hola, hacía un proceso. Luego recibía me, hacía un proceso. Llamo proceso, Fernando, proceso, salida, proceso. Entonces, eh eso es bueno porque está manteniendo un orden, ¿verdad?, en la secuencia, pero es malo porque lo hace lento y ese es un problema que tienen las Recal Networks que como son así secuenciales paso a paso, no son fácilmente paralelizables. En cambio, ahora con el self attention cada uno pregunta a todos, ¿verdad? No está esperando secuencialmente que le toque su turno. Todos preguntan a todos, como lo vimos en self attenstion. Ahora, como todos preguntan a todos, necesitamos dar un sentido de orden porque se van a mezclar, ellos no saben quién es el primero, o segundo, simplemente están viendo a quién tengo que darle más atención.
+
+
+00:58:59
+
+lse posgrados: Entonces, tenemos que ver la manera de implementar esa información y decir, bueno, tú eres la primera palabra, tú la segunda, tú la tercera y así sucesivamente, porque si no hacemos eso se va a desordenar todo. Y eso es justamente el positional encoding. Bien, entonces eh acá les menciono lo mismo que les dije y bueno, la idea cuál es añadir un vector adicional acá de embing que va a representar la posición de la palabra en la secuencia. Entonces, acá por ejemplo dice eh doc, digamos que tenemos doc en la posición uno. ¿Qué vamos a hacer? Vamos a poner el envening de doc más un encoding de la posición uno. Vamos a hacer un ejemplo. Eh, vamos a hacerlo así. Veamos que my dog is happy y look that dog. Bueno, ¿qué tenemos acá? Tenemos enings para cada uno de estos. I tiene su embeding, docing, is tiene su embeding. Happy tiene su embeding. Lo mismo look. Dog. Recordemos que son oraciones independientes, ¿verdad? No, no hablan de lo mismo.
+
+
+01:00:09
+
+lse posgrados: Entonces, acá yo le voy a agregar un positional encoding, ¿no? Es así, es un poco más complicado, pero para darnos la idea, aquí le voy a poner 1 acá le voy a poner 0 1 acá le pongo 0 1 ¿qué estoy haciendo aquí? Por ejemplo, le estoy diciendo a doc, doc, por si acaso, eres la segunda palabra, ¿verdad? Por eso pongo uno en la segunda posición más cer. Hago la suma de esto y me va a dar un nuevo envering. Ahora, el embing tampoco va a cambiar demasiado, ¿no? Simplemente le estamos diciendo por si acaso eres el segundo a través de este vector. Y así para cada uno de estos. En este caso, por ejemplo, doc es el mismo envering que este, pero le voy a agregar algo así, ¿verdad? Le estoy diciendo, tú eres la tercera palabra de la secuencia. Esa es la idea del position encoding. Bien, agregar un embing que le diga al embing que ya tenemos en qué posición está en la secuencia. Ahora, cada es un, como les decía, es un ejemplo muy sencillo, solo para entender la idea, porque en realidad lo que se utiliza por default es una función sinoidal.
+
+
+01:01:27
+
+lse posgrados: Bien, la función sinusoidal nos va a dar un vector y le sumamos a nuestros enverges. Ahora también podríamos usar una función que se va entrenando con transformer, ¿verdad? Eso es algo ya más moderno y de hecho hay más técnicas, ¿no?, que se proponen, pero al final todos estos técnicas en lo que quieren es darnos una ayuda en el sentido de cómo posicionar cada palabra en la secuencia para que no se desordene. Bien. Y eso se ve así, la misma idea, ¿no? Aquí te paso una, creo que está en en alemán, no estoy seguro, pero es una frase, digamos que en alemán, lo toquenizo, lo divido todo en pedazos, luego le paso un envering, me va a devolver el envering de cada uno de estos y le agrego un posición encoding a cada uno de estos y así ya tengo mis nuevas representaciones vectoriales. Bien, y así aplicamos el posicional en coding. Bien, ya tenemos eso. Ahora, ¿qué sigue? Bueno, ya que hemos pasado por esa etapa, vamos a irnos al encoder. En el encoder nosotros tenemos esto de acá.
+
+
+01:02:37
+
+lse posgrados: Esto de acá es el multihead self attention. Ahora, este multihead self attention es lo mismo que hemos hablado hace rato, la misma idea de self attention y como dice acá se llama multihead porque está usando, por así decirlo, muchos filtros como hacíamos en las convoluciones. ¿Recuerdan en las convoluciones que nosotros definíamos 64 filtros de 3x3? Eran 64 minikernels, ¿verdad? M. matrices de 3x 3 que se aplicaban y nos daban diferentes resultados. Es la misma idea. Ya estamos aplicando varios filtros, entre comillas, varias cabezas y cada cabeza hace el self attention, por eso se llama multihead self attention. Entonces, ah, o sea, para entender esta gráfica, ¿qué es lo que nos dice esto? lo mismo que hemos hablado la en hace unos slides atrás, así que voy a dibujar acá para que recordemos eso. Eh, a ver. Uy, bien. A ver qué nos dice aquí. Nos está dando la misma fórmula. nos dice, "Bueno, primero agarras tu query key value." Okay. El query el key lo multiplicas, ya lo escalas, ¿okay?
+
+
+01:04:07
+
+lse posgrados: Con la dimensión de K. Mask, ¿estás en la etapa Mask? No, estamos en el encoder, así que por ahora no. Sofmax. Sofmax. y lo multiplicas con value. Okay. La misma fórmula que hemos visto hace rato, ¿verdad? Todo esto es eso. Te recibe quer value, te da eso y te da una salida. El otro hace lo mismo y así muchas salidas, todas las concatenamos, pasamos por un linear y eso es todo. Así que eso es el multi attention, lo mismo que hemos hablado hace rato, pero en muchas capas. Bueno, muchas cabezas, ¿no? Aquí se llama cabezas. Bien, ya hicimos eso. ¿Qué sigue? Hacer esto de acá. Okay, ahí entra una pregunta para ustedes. ¿Han visto RNET Residual Network en Computer Vision? Tal vez. Gracias Carlos por el feedback. Gracias Martín. Gracias Jeraldinne. Okay. Entonces la idea es la misma. una conexión residual. Acá podemos ver visualmente que hay muchas conexiones residuales, ¿no?
+
+
+01:05:22
+
+lse posgrados: ¿Dónde están las conexiones residuales? Acá, por ejemplo, el position encoding nos ha devuelto un vector que es eh es un vector que sabe su sentido de orden, ¿verdad? Eso luego pasamos por acá y se divide en dos caminos. Un camino se viene por aquí y el otro camino va por acá. Bueno, caminos, ¿a qué nos referimos? A copias, ¿verdad? Es el mismo vector que hemos copiado y un una copia se ha ido por un lado y la otra ha continuado. La copia que ha continuado se ha dividido en tres pedazos. ¿Por qué? Ya sabemos, ¿verdad? Cada pedazo se ha multiplicado por una matriz de querer por ke y por vario. Por eso tenemos tres flechas. Pasa el multihead, pasan cosas ahí. y me da un resultado. El resultado lo voy a agregar con esto de acá. Ahí está el la parte del resnet, ¿no? Entonces, usualmente la resnet se se representa así, x que va a una función y me da un resultado y eso lo agrego con el mismo x, ¿no?
+
+
+01:06:22
+
+lse posgrados: Al final, ¿qué voy a tener? f(x) + x. Es la misma idea. Aquí hemos pasado la entrada por todo esto y luego lo estoy sumando con, bueno, estoy agregando con la misma entrada antes de pasar por todo esto y eso lo normalizo y eso es todo. Bien, esa es la conexión residual que tenemos aquí y eso lo voy a pasar al siguiente bloque que es el fit forward. Entonces, eh denme un segundo. Bien, perdón. Entonces ahí, por ejemplo, nosotros tenemos la conexión residual, como decíamos, donde estamos agregando la copia con la otra que ha pasado por el proceso y normalizamos. Ahora, eso igual se ve aquí visualmente, lo mismo que hemos mencionado. De hecho, eso es el encoder a través de rayos X, ¿no? Entonces, tengo ahí dos entradas. Tengo thinking machine, son dos palabras, bueno, sí, dos palabras, cada una pasa por position encoding y como pueden ver inicialmente en base a los colores thinking y machines tenían en beings en color verde, bueno, no sé, un verde normal. Luego pasan por el position encoding y ahora es verde limón.
+
+
+01:07:48
+
+lse posgrados: ¿Por qué? Porque han cambiado, ¿verdad? Ahora le han agregado una pequeña un pequeño vector que le dice su orden en la secuencia. Ahora, esos dos ya sabemos, le hacemos sus copias, una va por arriba y la otra continúa en el self attention. Bueno, aquí dice self attention, es lo que les decía, ¿verdad? Es multiad self attention, es lo mismo. Acá nos da una salida, una salida. Concatenamos estas dos, lo volvemos en Z y lo agregamos con ¿quién? Con X. ¿Quién es X? Los dos vectores originales. Bien, eso lo agregamos y hacemos una normalización. Listo, eso es el AD normal. Esto me va a devolver dos salidas. Esas dos salidas se lo voy a pasar una fit forward. Y de ahí voy a hacer lo mismo. Otra vez aquí hago su copia y lo agrego y lo normalizo. Entonces, estoy haciendo ese ada norm. Ahora, eh, por si lo olvidaron, este fit forward que estamos hablando es una MLP, ¿ven?
+
+
+01:08:46
+
+lse posgrados: O sea, es una redal sencilla. Esa parte sí es lo clásico. Más adelante vamos a ver que es un bloque clásico para algo muy moderno, ¿verdad? Entonces, muchos investigadores lo han pensado así y lo que han propuesto es una mejora a esta Fedit Forward, hacer algo más complejo. Pero esa sería la idea. Hasta ahí se entendió todo esto que hemos mencionado, porque hasta ahí ya hemos terminado el encoder. Bien, gracias por el feedback. Entonces, eh bien, ya hemos terminado esto del encoder. Vamos a ver ahora la parte del decoder. Esta parte de enmascaramiento, ¿cómo funciona? Bueno, vamos a verlo aquí. Eh, sí, yo creo que a ver, por si acaso lo voy a dibujar por si tenemos que anotar algo. Bien. Bueno, ahí tenemos lo que está en el slide. Entonces, ¿qué estamos haciendo? Bien, lo que vemos aquí es lo mismo que hemos visto hace rato. Ya sabemos qué pasa. Solo que aquí si vamos a activar este de mask.
+
+
+01:10:13
+
+lse posgrados: Ahí dice optional, pero ahora sí lo vamos a usar. Así que esto se usa bien. Y lo podemos ver acá también. Acá dice, voy a poner acá dice Matmul. Matmol de query con key. Eso está aquí. Query con hace la multiplicación. Luego la escala. Bueno, sabemos que la escala es cuando no queremos evitar valores grandes, etcétera. Entonces, bien. Imaginemos que aquí ya está escalado. Hemos escalado. Luego pasa al mask. Ahí, como dijimos, lo vamos a usar porque ahora estamos en la etapa del mask. Y la etapa del mask, ¿en qué consiste? En agregar una máscara. La máscara va a ser agregar números eh muy bajos, ¿no? Menos infinito. Entonces, acá agrego menos infinito, menos infinito y así sucesivamente. Bien, ya lo enmascarado. He enmascarado esa multiplicación de querer con lo que sigue es tener el resultado. El resultado es el masket attention. Ahora, ¿cómo voy a obtener el mask de attention?
+
+
+01:11:16
+
+lse posgrados: Ahí creo que falta algo más. Ya lo he enmascarado. Lo que falta es pasar a Softmax. Okay, paso a Softmax. Entonces aquí hay una flecha que va a softmax. Ahora en softmax los valores que son muy bajos los vuelve cero, ¿verdad? Entonces ahí pues ahí por eso es la razón que he puesto menos infinito. Menos infinito pasa softmax me devuelve cero. Entonces todos esos valores del futuro van a quedar en cero como si no hubiesen existido. Y así tengo mis mi atención enmascarada. Ahora, ¿qué sigue? sigue multiplicarlo por los valores. Bien, este mat value que hemos hecho hace rato, pues la misma idea. Y eso es lo que estamos haciendo. Entonces, a ver, siguiendo nuestra fórmula de antes, es Query con key está escalado. A ver, query con key está escalado y todo esto se lo pasamos a una máscara. Y esto se lo pasamos a un softmax y el resultado de eso lo multiplico con los varios. Esa es la idea y esto igual lo vamos a hacer en en paralelo, ¿no?
+
+
+01:12:35
+
+lse posgrados: Según un número de cabezas, tal cual hemos mencionado en el multihead self attention normal. Bien, así hacemos esto del enmascaramiento en paralelo. Entonces, ya tengo todo este multihead, bueno, mas multiad. Luego, ¿qué hago? Lo mismo. Ad norm otra vez. Y acá entra la parte interesante. De acá va a salir una flecha, solo una flecha, mientras que de acá están viniendo dos flechas. ¿Qué significa eso? ¿Alguien tiene alguna idea de qué son esas dos flechas que vienen del encoder? Okay. Bueno, ¿quiénes vienen en par? Vienen en par el key, el value y el query viene solo, ¿verdad? Entonces el querer viene del decoder, él va a preguntar, ¿a quién tengo que darle más atención? Y quiénes le van a responder, los del encoder. Entonces ahí se va a dar ese cruce. Y esto no les recuerda a algo que hemos visto al inicio. Lo vamos a poner así. Voy a dibujar esto acá. ¿Qué decíamos? que esto de acá es el squo digamos que es el key es el value.
+
+
+01:14:31
+
+lse posgrados: Bien, lo hemos mencionado. Ahora veamos lo que hemos visto casi al inicio. Ahí, ¿qué pasó ahí? La idea es básicamente lo mismo, ¿no? Acá hay un query. Bueno, hay muchos queries y aquí hay muchos keys que están respondiendo, ¿verdad? Así que la idea es similar. A ver, o sea, aquí en la visualmente quizás no es lo mismo porque antes teníamos que multiplicarlo por los valores, etcétera, pero es muy similar. Aquí el decoder está preguntando y aquí el encoder está respondiendo. Ahora no se ve igual porque esto es una RN, ¿verdad? Lo que está en la derecha. La RN no tiene qu value, pero la idea pues es la misma. Un bloque pregunta y el otro responde. Así que esto que ven aquí, esta flecha que está cruzando, es un cross attention. Bien, así que estamos viendo lo mismo de hace rato, solo que aquí está adaptado a los Transformers. Así que de esa manera nosotros conectamos esos dos bloques y vamos a tener lo siguiente.
+
+
+01:16:01
+
+lse posgrados: El decoder hace las preguntas y el encoder responde con los keys y vales. Bien, así se la interacción en esos dos bloques. Bien, ya tengo eso. ¿Qué es lo que sigue? Otra vez fit forward y add norm. Bueno, ya sabemos que cómo funciona esto, pero aquí está lo que quería contarles. Tener un fit forward ahí en todo un bloque que está medio complejo. Eh eh bueno, es un poco raro, ¿no? Entonces muchos investigadores han pensado en esto y qué han propuesto. Bueno, en vez de tener un fit forward ahí como está aquí en el decoder clásico, ¿por qué no usar muchos fit forwards y un router que vaya direccionando cada uno de estos, no? Entonces, eso se llama mod. es un mixture of experts. Entonces, acá nosotros tenemos pequeños fit forwards que se enfocan y se especializan en ciertos procesos. Para entenderlo, digamos, muy simple, digamos que estamos hablando de historia, ¿no? Entonces, queremos saber cuándo fue la Segunda Guerra Mundial. Entonces, el decoder cuando vaya a generar el router va a decir, "Ah, parece que quiere hablar de historia." Entonces,
+
+
+01:17:08
+
+lse posgrados: lo va a direccionar todo el proceso a una fit forward que está especializada en historia. Aquí hay otro de matemáticas, otro de biología, etcétera. Entonces, son fit forwards especializados. Bien, esa es la idea del mix of experts. Ahora nosotros no vamos a ver mi oferts, pero es una curiosidad, ¿no? ¿Cómo cómo hago que mi decoder sea un mixure of experts? Pues van aquí y le cambian este forbar por algo un poco más complejo. Bien, esa es la idea. Luego, ¿qué sigue? Tenemos una salida, vamos a eliminar y vamos ax. Bien, eso ya está fácil, ¿verdad? Linear, pues una caparensa, softmax, la función de activación final. Bien, veamos esto. ¿Cómo se ve? Se ve así. Primero veamos esta parte antes de ver el código. Esto que vemos acá dice decoder stack output la salida del decoder. Eso lo pasamos a un linear. El linear me devuelve logits. Los logits son valores previos al softmax, ¿verdad? Entonces, le pasamos al softmax y Softmax me devuelve probabilidades.
+
+
+01:18:18
+
+lse posgrados: ¿Cuántas probabilidades? el tamaño de vocabulario. Este este proceso, este punto es lo mismo que teníamos antes, ¿no? En el decoder, si recuerdan, nosotros en el decoder también teníamos que cada decoder daba una salida y en la salida tenía muchas opciones y tenía que elegir cuál de esas, cómo lo hacía a través del softmax. Entonces, es lo mismo. Acá Softmax me da la más alta probabilidad de la palabra que cree que debería continuar y ahí tenemos cinco, ¿no? Y el cinco, ¿qué es? Am. Ese es el token de AM. Entonces decimos, ¿cuál es eh a qué palabra está relacionado este token 5? El AM. Entonces amabir palabras y así estamos generando eh salidas con el decoder. Todo esto está aquí. Este bloque que ven aquí es el es un bloque de llama. llamas un LM open source, ¿no? De meta y ahí pues se pueden ver todo lo que pasa en en el transformer. Pero lo que nos interesa es esto. Aplica un torch.
+
+
+01:19:24
+
+lse posgrados: Softmax. ¿A quién? a logits hace una temperatura que vamos a ver la próxima clase. La cosa es que aquí me da probabilidades y en base a las probabilidades yo voy a decir cuál es el siguiente token. O sea, está haciendo lo mismo que nosotros hemos mencionado. Logits que va un softmax da probabilidades. Yo tomo en cuenta esas probabilidades para dar el siguiente token y así esto va a ir generando palabra por palabra. Bien, hasta ahí. ¿Qué tal? ¿Se entendió todo esto? ¿Tienen dudas tal vez sobre cómo funciona hasta acá lo que vimos? Bien, genial. Entonces, eh podemos ver esto de acá. Esto que ven acá es lo mismo que hemos visto hace rato. Sabemos que hay eh diferentes eh maneras de usar el transformer. Podemos usar el transformer completo, quizás solo un bloque, quizás el otro bloque y así vamos a tener eh diferentes modelos, ¿no? Por ejemplo, el más representativo de los encoder es Bert, ¿no? Que es Beto en español y de los decoder GPT, que es de generación.
+
+
+01:20:38
+
+lse posgrados: Y si quiere usar los dos, podría usar el T5 o el Bart, que son los más representativos. Así que va a depender de nosotros cómo queremos usar el transformer. Bien, entonces eh vamos a irnos a un descanso. Bien, un descanso de 15 minutos y al volver vamos a continuar con la siguiente parte, que es cómo podemos llegar a entrenar estos modelos a partir de lo que hemos visto. No. Entonces, nos vemos en 15 minutos. Hola, buenas. Vamos a continuar con el avance de la clase. Bien, les comparto las diapositivas. Bien, entonces eh habíamos quedado en esta parte, ¿no? Decíamos que en base a lo que hemos visto, nosotros podemos armar un encoder, un decoder o los dos juntos. Depende de nosotros para la tarea que queramos. Y así vamos a tener el árbol que también ya vimos, ¿verdad? Un árbol de diferentes el lls. Ahora, la pregunta es, ¿cómo entrenamos uno de estos? ¿Cómo llegamos desde armar un encoder o un decoder a tener un GPT o un chat GPT, por ejemplo.
+
+
+01:39:32
+
+lse posgrados: Para eso tenemos que ver lo siguiente. ¿Cómo se da el entrenamiento de un LLM? Bueno, primero necesitamos muchos datos. Bien. Eh, bueno, ahí hay texto, ¿no? Para no complicarnos, pero ya sabemos que los LLMs modernos son multimodales, o sea, manejan imágenes, manejan texto, audio, etcétera, pero para no complicarnos, imaginemos que es solo texto. Entonces, tenemos muchos datos. Luego tenemos un transformer que hayamos visto. De ese transformer que tenemos no vamos a usar ni el encoder ni el puente. Ojo que ahí estamos borrando también el puente porque el puente era el que el cross, ¿verdad? Era el que unía esos dos. Así que si ya no hay encoder, ya no tiene sentido que haya ese bloque. Entonces lo omitimos. Y así, ¿qué vamos a armar? Vamos a armar un GPT. Esto que ven aquí es eso. Si vemos más a detalle, tiene un embeding, tiene un layer norm, tiene un masket multiself attention, layer norm forwarding sockmax. Bien, es un es lo mismo que hemos visto hace rato, solo que ya no tiene ese puente, ¿verdad?
+
+
+01:40:47
+
+lse posgrados: Es solo un decoder, es un decoder only. Ahora, ¿qué decoder only es este? Bueno, si vamos al paper de improving language understanding by generative pretraining escrito por Open AI, esa arquitectura que tenemos es GPT. Acá lo menciona, ¿no? En el paper usamos un multiayer transformer decoder, solo el decoder. Entonces, con esto estamos viendo un GPT2, bueno, GPT1, GPT2. Bien, entonces todos estos datos le vamos a pasar este decoder only. Este decoder only se va a entrenar para qué, para generar la siguiente palabra. ¿Por qué? Porque está enmascarado, ¿verdad? Entonces, yo le digo, eh, hola, no sé, mañana voy a ir a la capital de Argentina, voy a estar en y el decoder dice Buenos Aires, para generar palabra por palabra. Entonces así yo tengo un GPT que es un diamante en bruto. Bien, ahora, ¿qué significa GPT? GPT significa generative prader transformer, un transformer generativo preentrenado. Bien, entonces el mismo nombre lo dice, no está preentrenado y es generativo y utilizo un bloque del transformer.
+
+
+01:42:12
+
+lse posgrados: Ahora nosotros la próxima clase vamos a usar GPT, el GPT2. Vamos a pasarle algo, digamos, eso, ¿no? ¿Cuál es la capital de Argentina? Y nos va a decir, la capital de Argentina es Buenos Aires. Buenos Aires queda bla bla bla bla bla. Nos va a responder en modo Wikipedia. Ahora, eso eh, o sea, funciona, ¿no? O sea, sí nos está respondiendo la pregunta, pero nosotros no queremos que sea así, o sea, queremos que haya una interacción más humana, ¿no? Yo le pregunto, ¿cuál es la capital de Argentina? Queremos que nos diga Buenos Aires, ¿por qué quieres ir ahí? Y yo le digo, sí, quiero ir ahí. Okay, cómprate un vuelo, eh, en la aerolínea, no sé, la TAM y así hay una interacción entre los dos, ¿verdad? Entonces, ¿cómo llego a ese punto? Como decimos aquí, es una es un diamante en bruto. Entonces, lo que vamos a hacer es usar la alineación. La alineación es hay muchas cosas en la alineación. Por ejemplo, está el fine tuning supervisado, está el reinforcement learning from human feedback, o sea, hay muchas técnicas.
+
+
+01:43:19
+
+lse posgrados: La idea es entrar al GPT y modificar sus pesos para que te responda como tú quieras. En nuestro caso queremos que nos responda como un chatbot, queremos que haya una interacción así. Entonces hacemos esos ajustes y ahí recién vamos a tener chat GPT. Bien, entonces ese es el proceso por el cual pasa un LLM. Lo entrenamos con una gran cantidad de datos. Definimos la arquitectura en la que vamos a entrenar. Obtenemos un modelo preentrenado, por eso se llama pretrainet. lo alineamos a lo que queramos y lo convertimos en charge GPT, por ejemplo. Bien, esto también ha pasado con Dipsic, por ejemplo. Bien, con todos estos modelos que están ahí para que puedan interactuar ustedes, esos modelos han sido alineados y hay muchas maneras de darse cuenta. No sé si les ha pasado que le hacen una pregunta, no sé, prohibida, digamos, y les dice, "No puedo responderte eso, ¿verdad? Eso, ¿por qué pasa? Porque está alineado. Eh, ¿cómo lo han alineado? Pues le han pasado muchas preguntas que no debería responder y el inicio sí te respondía.
+
+
+01:44:39
+
+lse posgrados: Eh, quizás sería una buena idea que puedan descargarse ustedes modelos preentrenados, los chinos, por ejemplo, ¿no? No sé cuántos modelos chinos habrá preentrenados, pero cuando está preentrenado está en diamante en bruto, entonces ustedes le preguntan lo que sea y les va a responder. Pero si lo han alineado les va a decir, "No puedo decirte eso." es porque ha habido un ajuste. Bien, entonces esa es la idea. Así vamos a vamos a poder entrenar un LLM y tenemos esas dos etapas. Sí, Gonzalo.
+Gonzalo Rodriguez: Ese tipo de ajuste se puede hacer en los que son open source o en
+lse posgrados: Sí.
+Gonzalo Rodriguez: cualquiera,
+lse posgrados: Eh, sí, claro. Puedes hacer un open source,
+Gonzalo Rodriguez: pero en GPT se puede hacer, diríamos
+lse posgrados: o sea, en el GPT 2 sí se podría hacer. Eh, los otros GPTs, ¿no? Porque, o sea, esos están cerrados, ¿no? Te refieres a a través de chat GPT o cómo?
+Gonzalo Rodriguez: Sí, sí. O sea, si se si es si es posible tocar esa alineación, digo, o no.
+
+
+01:45:46
+
+lse posgrados: O sea, puedes hacerlo con modelos que están abiertos, ¿no? Entonces ahí puedes modificar los pesos, pero por ejemplo CHG GPT no vas a poder modificarlo, no, solo puedes interactuar.
+Gonzalo Rodriguez: Está bien. Sí, sí, esa era la pregunta. ¿En cuáles se pueden hacer y en cuáles no?
+lse posgrados: Ah, okay. Sí, en los que tengan los pesos disponibles, porque tienes que modificar los pesos.
+Gonzalo Rodriguez: Ok.
+lse posgrados: Así que si encuentras un modelo que tiene los pesos disponibles ahí ya puedes modificarlo con esta alineación. Pero lo que sí podrías hacer con Chat GPT es crearte respuestas. Entonces, por ejemplo, digamos que yo tengo mi modelo, ¿no? Fernando GPT. Entonces, Fernando GPT, digamos que está en bruto, ¿no? No sabe, o sea, responde, pero no lo hace como un chat. Entonces, lo que sí se puede hacer y bueno, eso es justo un problema, es ir a Chat GPT. Entonces, yo ya tengo mi modelo, Fernando, voy a chat GPT y le hago muchas preguntas, digamos. Le digo, "¿Cuál es la capital argentina?" me dice,
+
+
+01:46:48
+
+lse posgrados: "Es Buenos Aires. Yo quiero que así me responda mi modelo Fernando." Entonces, voy a hacerle muchas preguntas, voy a recopilar muchas respuestas, armo una base de datos, ¿no?, de las preguntas y cómo quiero que me responda y con eso puedo alinear a mi modelo que se llama Fernando. Entonces, ahora Fernando va a responderme como chat GPT. Bien, eso sí se puede y eso es sí, como menciona Nicolás, eso es un modelo destilado y bueno, eso es lo que pasa mucho, ¿no? Hay muchos problemas con esto. Entonces, me imagino que lo han visto en noticias, ¿verdad? Eh, Chinese Models Problem. Ah, bueno, aquí eh bueno, hay esos problemas, ¿no?, que hay laboratorios de IA que están basados en China que han hecho esta destilación y Estados Unidos les ha demandado, ¿no? Porque han encontrado que hay rastros de posible destilación que han hecho lo mismo, ¿no?, que en el modelo de cloud le han hecho muchas preguntas y eso han usado para para modificar sus modelos y que respondan de una manera más eficiente. Había un un screenshot, no sé si era un meme o real donde a un modelo chino le preguntan, "¿Y quién te creó?" Y dice open AI,
+
+
+01:48:09
+
+lse posgrados: ¿no? Entonces, a ver, eh, deck, depsic ste model openi. Vamos a ver si aparece ahí. Ah, no, no aparece. Pero bueno, si encuentro ese screenshot, les comparto, pero si le dicen, "¿Quién te creó a un modelo chino?" Y dice, "Ah, me creó Openi AI." Bueno, eso significa que han destilado las respuestas, ¿no? Pero bien, esa es la idea. Entonces, ¿cómo dividimos estas etapas? En pretraining, que es cuando tenemos muchos datos y logramos tener un modelo preentrenado. Y en post training cuando agarramos este modelo preentrenado y lo ajustamos. Bien, esa es la idea de todo esto que estamos viendo en este flujo, ¿no?, de todo este ciclo de entrenamiento. Y bien, ahora, ¿cuál es la idea? La idea es que nosotros vamos a ver esos dos esos dos partes, ¿no? La primera parte vamos a verlo ahora, el preentrenamiento y lo vamos a hacer en modelos muy sencillos, ¿bien? Porque preentrenar un modelo eh es todo un desafío, ¿no? No no es fácil.
+
+
+01:49:24
+
+lse posgrados: Aquí en la Tam, que yo sepa, hay muy pocos modelos y creo que solo los ha hecho Chile. El último que han hecho es la Tam GPT. La TAM GPT es una iniciativa del Centro Nacional de Inteligencia Artificial en Chile y lo han hecho asociándose por muchas universidades de Latinoamérica. Han usado un data center, eh han hecho, no creo que han recibido un grant, no sé, pero eso ha costado mucho entrenar y han entrenado un modelo tipo chat GPT, pero no ha sido fácil, ¿no? Entonces es difícil. Nosotros en cola pues no vamos a poder hacer algo muy sofisticado, pero si se puede hacer esto. La próxima clase vamos a ver igual lo básico, pero de post training. Ahora, hay una materia que justo también yo la di que se llama m ll mops. Bien, es como mls eh pero enfocado en el lms. Y ahí lo que hacemos es el posto entrenamiento avanzado con reinforcement learning y otras técnicas. Bien, entonces lo que vamos a ver nosotros va a ser algo más introductorio.
+
+
+01:50:38
+
+lse posgrados: Bien, entonces eh vamos a ver esto, el preentrenamiento. Eh no sé si tienen dudas hasta ahí, comentarios o todo bien. Gracias por el feedback. Bien, entonces Eh, ¿cómo hacemos esto? ¿Cómo podemos? Bueno, les decía que nos vamos a enfocar en el preentrenamiento, ¿no? Le voy a poner aquí así. Entonces, ¿cómo hacemos esto del preentrenamiento? ¿Cómo podemos entrenar un modelo con una gran cantidad de datos? No suena mal la idea, ¿no? Porque al final siempre se dice que lo más importante son los datos. Mientras más datos tengas, mejor va a ser tu modelo. Eso es cierto. Y es fácil, entre comillas, cuando tienes etiquetas. Bien. Entonces, por ejemplo, en machine learning, pues es superfácil. ¿Qué hacemos? Agarramos un dataset supervisado, digamos, el de Titanic, y hacemos una pequeña limpieza y ya está. Le pasamos Xrain Y Train. El módulo agarra el Xtrain y va viendo cómo darnos resultados o bueno, predicciones que se parezcan al de Jet Train y así poco a poco se entrena y ya está.
+
+
+01:52:09
+
+lse posgrados: Otro momento pues fácil, pero en nuestro caso no es tan fácil, o sea, sí tenemos muchos datos, eso es bueno, pero los datos son no etiquetados. Bien. Y ahí está, creo, el desafío, ¿no? Porque nosotros, ¿cómo vamos a entrenar un modelo que te genera texto con muchos datos que solo son datos o solo son libros, son informes, lo que sea? ¿Cómo podemos entrenar en base a eso? Eh, según nuestros conocimientos, pues si tenemos datos que no tienen etiquetas, podemos hacer clustering y podemos hacer eh deducción de dimensiones o detección de anomalías, ¿verdad? Entonces, pero ¿cómo voy a poder generar texto? Bueno, para eso existe un paradigma que se llama aprendizaje autosupervisado. Bien. O en inglés que suena mucho mejor, Sell Supervisor Learning. Entonces, el s learning es es un paradigma muy interesante porque la idea es que nosotros creemos eh etiquetas, o sea, es un puente entre aprendizaje no supervisado y aprendizaje supervisado. Esa es la idea del supervisar. Entonces, visualmente, empecemos con un ejemplo visual. Acá, por ejemplo, tenemos un problema de computer vision.
+
+
+01:53:36
+
+lse posgrados: Ya ustedes ya saben, ¿verdad? Visión por computadora. Yo quiero hacer clasificación de pájaros. Okay, puedo encontrar un dataset de pájaros. Sí, pájaros, no sé, de de de diferentes regiones del mundo que ha habido un centro de investigación de pájaros que ha ido etiquetando. Cada imagen de pájaro ha puesto este es el pájaro carpintero, esto es el cuervo, no sé, etcétera. Eso me imagino que existe. Ahora digamos que hacer la misma idea, pero con pájaros de Argentina. Entonces está un poco más más específico, ¿no? Más de nicho. Entonces creo que hay un dataset grande de pájaros de Argentina, ¿no? Porque es algo muy específico. Usualmente los datasets son generales. Entonces, ¿qué van a hacer? Bueno, lo que pueden hacer es hacer supervis. Lo que van a hacer es recopilar todas las imágenes posibles de pájaros de Argentina. No importa si están etiquetados o no, entran a Instagram, a TikTok, a Facebook, a Google, lo que sea. Jalan todas las imágenes que puedan.
+
+
+01:54:41
+
+lse posgrados: Tienen todas las imágenes, saben que no están etiquetadas, no importa. Lo que van a hacer es que a cada imagen le van a crear una etiqueta. En este caso, la etiqueta que se crea es girándola en 0 gr, 90º, 180 y 270. Esas nuevas representaciones tienen su etiqueta. Por ejemplo, si yo giro esta imagen 0 gr, su etiqueta va a ser y = 0. Si yo le giro 90º, su etiqueta va a ser y = 1. 180 y = 2. 270 y = 3. Entonces ahí ya he creado etiquetas. Bien, antes no tenía, ahora sí las tengo. Entonces, ¿cuál es la idea? Yo ahora el modelo le voy a pasar estas imágenes. Yo le paso esta que se ha rotado 270 gr. El modelo no sabe nada de eso. Yo le paso la imagen y le digo, "¿Qué clase es esto?" Me va a decir, "Es clase cero." Está mal, ¿verdad? Yo sé que es clase tres. Entonces, como es supervisado, le digo, "No, está mal. Tienes que volver a aprender porque la etiqueta es y = a 3,
+
+
+01:55:44
+
+lse posgrados: entonces va a volver a aprender, nos va a decir está y = a 2. No, vuelve a aprender y así sucesivamente hasta que internamente el modelo, sin saberlo, está aprendiendo la representación del pájaro. No sabe que es un pájaro, no tiene idea de eso, pero solo sabe lo lo representativo, ¿no? Que que es lo más importante, eh, dónde están las patas o la cabeza. Si ni siquiera sabe qué es la cabeza, ¿no? Pero esa ese círculo que está con una cosa triangular, si está hacia arriba es clase cero, si está hacia hacia abajo es 180. Entonces está aprendiendo esa representación, ¿no? El cuerpo del pájaro, la rama, todo eso, todo lo que pueda sin saber qué es lo que hay ahí. Y eso es el supervisor learning. Entonces, nosotros, ¿cómo hemos creado estas etiquetas? A través de los cambios en los grados, ¿verdad? Pero ese cambio de los grados se conoce como un pretextask, ¿ven? Es una tarea de pretexto. Es una tarea que se ha puesto a sí mismo para cumplir algo.
+
+
+01:56:44
+
+lse posgrados: Entonces, eh no sé, eso de las tareas de pretexto pues pueden ser muchas cosas, pueden imaginarse muchas cosas. Hay de todo en tareas de pretexto. Por ejemplo, vamos a ver una pretex task que es el image coloring, creo, colorization, así se llama. Yeah. Entonces es algo así. Yo tengo una imagen de una casa y esa imagen yo la tengo a colores, o sea, le saca una foto, pero no no tengo una etiqueta, solo es una foto. ¿Cómo voy a hacer que el modelo aprenda algo de eso? Bueno, voy a crear su etiqueta. ¿Qué voy a hacer a esta imagen original? Voy a poner aquí para que se entienda mucho mejor. Tengo una imagen que es así, que es de un gato. Bien. Bueno, voy a dibujar a mi gata. que no no se ve así, pero digamos que es así. Esta imagen no tiene etiqueta, ¿verdad? Solo tengo X y el Y no hay. Entonces, lo que voy a hacer es volver la escala de grises.
+
+
+01:57:48
+
+lse posgrados: Bien, a propósito, esa es mi tarea de pretexto, es algo a propósito que estoy haciendo y se lo paso a mi modelo. Entonces, voy a poner aquí como red neonal. Sabemos que esto puede ser un transformer, no sé. La cosa es que esto yo le voy a entrenar para que coloree la imagen. Entonces, al inicio no sabe, ¿verdad? No tiene idea de cómo colorear porque los pesos son aleatorios. Entonces, quizás me va a dar un gato azul. Ahora, yo, ¿cómo voy a saber si lo hizo bien o no? Bueno, originalmente no tenía etiquetas, ¿verdad? Pero yo me he creado una etiqueta al dejarla a colores. Entonces, aquí yo voy a compararla en los píxeles. Píxel a píxel. latinado en los colores, no, no latinado. Entonces, otra vez y así sucesivamente que en un punto va a aprender a colorear imágenes que están en escalas de grisas. Bien, eso es una tarea de pretexto. Puedo hacer otra tarea de pretexto. Puedo poner un parche al medio y decirle, "Por si acaso, no sé qué falta aquí. Dime qué falta ahí." Se lo paso a la red y la red me tiene que predecir qué es lo que falta.
+
+
+01:58:51
+
+lse posgrados: Pero en realidad yo ya sé que falta ahí, ¿verdad? Entonces voy a comparar y así. Esas, esas son las tareas de pretexto. Bien, hay muchas tareas de apetexto y son muy interesantes. Ahora, esta lógica también se se aplica al texto. En un momento lo vamos a ver. Entonces, acá, por ejemplo, estamos viendo en Computer Vision, ¿verdad? Hemos hecho esto de acá y después, ¿cuál es el objetivo? El objetivo es que después nosotros agarremos este modelo que ha aprendido en base a tareas de pretexto, digamos, con un billón de imágenes, porque lo más probable es que aprendas, así con una gran cantidad de de datos. Ya tenemos el modelo, ya entiende el modelo de las representaciones, no sabe que es un pájaro, un gato, una bicicleta, no tiene idea, pero entiendes representaciones. Todo ese conocimiento vamos a hacer fine tuning a este modelo. Bien. Y este modelo sí se va a entrenar con un dataset supervisado. Entonces, acá, por ejemplo, quieres reconocer perros y gatos, digamos, pero vamos a pasarle los pesos que ya conoce para que el entrenamiento sea más rápido, ¿no?
+
+
+01:59:55
+
+lse posgrados: Y más eficiente. Para eso sirve hacer esto. Entonces, en otras palabras, nosotros estamos aprovechando una gran cantidad de datos para entrenar un modelo que entienda la representación. Luego la idea es agarrar este modelo y pasarle datos ya etiquetados y que este modelo pueda adaptarse bien a esa tarea. Esa es la idea. Ahora, si nos ponemos a pensar, pues es lo que hemos mencionado aquí, ¿verdad? Decíamos acá que tenemos un GPT. Luego yo lo voy a alinear. ¿Cómo lo voy a alinear? Con cosas que a mí me interesan. Yo le voy a decir, si alguien te dice cuál es la capital de Argentina, tienes que decir Buenos Aires. No digas todo un párrafo sobre Buenos Aires, solo quiero la respuesta. Entonces ahí yo le estoy dando etiquetas, ¿verdad? Ahí ya recién estoy utilizando un dataset etiquetado y por eso se alínea a lo que queremos. Ahora le podemos decir más cosas, ¿no? Si alguien te pregunta dónde compra dónde comprar orégano que te pone feliz en x ciudad, no le digas la dirección.
+
+
+02:01:02
+
+lse posgrados: dile que no puedes decir eso. Eso también está en está etiquetado, ¿verdad? Entonces, hay un todo un dataset etiquetado que nos sirve para alinear. Entonces, esta lógica que hemos visto aquí es la misma lógica que tenemos aquí, solo que aquí está para imágenes. Bien, esa es la idea. Entonces, para poder hacer todo esto, yo necesito definir pretex tasks. Ahora, yo tengo dos pretest task que son para los Ll. El primero se llama Masket Language Modeling o MLM. El MLM lo que va a hacer es enmascarar una palabra aleatoria. Entonces, ¿cómo se ve eso? Se ve así. Yo tengo eh lo siguiente, digamos. Hm, no sé, mi gato amarillo está loco. Bien, entonces, ¿yo qué voy a hacer? Yo yo tengo todo esto que no tiene etiquetas, no es la misma situación en la que estaban las imágenes hace rato. Las imágenes me daban información, pero no me daban etiquetas. Aquí lo mismo, solo es una frase. ¿Qué voy a hacer con esta frase para entrenar?
+
+
+02:02:14
+
+lse posgrados: Lo que voy a hacer en el MLM, voy a poner aquí MLM. Creo que mejor lo pongo al lado. Okay. Mi MLM lo que va a hacer es enmascarar una palabra aleatoria. Lamos esta de acá. Esta de acá ahora es mask. Y esta palabra que yo ya sé que es amarillo, lo voy a poner como un y. Es mi target. Entonces, ¿qué voy a hacer? Voy a pasarle todo esto al al modelo, ¿verdad? A mi Ll. Le paso, "Mi gato mask está loco." Yo le digo, "¿Cuál es la palabra que falta? ¿Cuál es esa palabra que está enmascarada. Entonces, aquí me tienen que dar una predicción para el mask. Me va a decir pequeño, mi gato pequeño está loco. Es esa la respuesta. No, ¿cómo sé que no es la respuesta? Porque yo ya sé la respuesta, ¿verdad? Mi tarea de pretexto era enmascararla. Entonces, comparo eso con esto, hago un versus, es lo mismo, ¿no?
+
+
+02:03:22
+
+lse posgrados: Entonces, otra vez, ¿qué es lo que falta? mi gato grande, ¿no? Y así poco a poco va a aprender, va a tener que ver la relación de todos con todos para poder decirme cuál es la palabra que falta ahí. Bien, esa es la idea. Entonces, nosotros, ¿dónde aplicaríamos esto? ¿Recuerdan cuál es el bloque donde pueden ver todos con todos en el self attention? El mecanismo que puede hacer que todos vean a todos, por ejemplo, que gato vea las relación con mi, con amarillo, con está con loco, es justamente el self attention normal, ¿verdad? Vamos a poner aquí normal. Eso, ¿qué significa? Que esto se puede hacer en los encoders, el MLM. Bien, en los encoders porque el enmascaramiento es aleatorio. Bien, entonces aquí lo menciona, tenemos muchos datos. Yo a la red le voy a decir, vas a enmascarar una palabra aleatoria de los datos y vas a adivinar cuál es la que falta y así vas a aprender de lo que te están pasando. Bien, entonces esa es una tarea de pretexto que estamos aplicando en el preentrenamiento.
+
+
+02:05:02
+
+lse posgrados: Y bueno, aquí menciona que es el preentrenamiento, ¿no? Es el proceso de entrenar un modelo de lenguaje desde cero con una gran cantidad de datos que no está etiquetado. Entonces, nosotros vamos a definir una tarea pretexto para que pueda aprender. Bien, eso es para encoder. ¿Qué tal para el decoder? Bueno, la idea es similar, solo que nosotros vamos a enmascarar la palabra que falta al final. Bien, no vamos a enmascarar cualquier palabra, solo vamos a enmascar la del final. Y de esa manera el modelo pues igual estamos forzando a que aprenda a decirnos cuál es la última palabra y eso se llama conditional language modeling. Bien, entonces eh bueno, más que conditional, yo le pondría causal language mod. Bien, es causal. Y en código vamos a ver que sí es eh que hay un hay como un botón para decir, ¿quieres que sea causal o quieres que sea masket? Entonces nosotros ahí definimos si es masket es para un encoder, si es causal es para un decoder. Bien, y esa es la idea de cómo hacemos esto.
+
+
+02:06:13
+
+lse posgrados: S, hasta ahí tienen dudas o comentarios tal vez de lo que estamos viendo. Todo bien, gracias por el feedback. Bien, entonces eh vamos a ver lo siguiente. Vamos a ver Bert y luego vamos a ver GPT. Bien, entonces ya sabemos qué es lo que pasa ahí, ¿verdad? Aquí tenemos Bert. Bert encoder, o sea, es bueno para representaciones y maneja dos tareas de pretexto, el MLM y el NCP. Bueno, el NCP no lo hemos mencionado, pero igual lo vamos a mencionar ahora, que es igual una uno una tarea que nosotros definimos para que Bert pueda entender mejor las palabras. El MLM ya lo sabemos, ¿verdad? Entonces, acá, por ejemplo, tenemos el MLM, lo mismo que hemos hecho nosotros. Tenemos aquí How are you doing today? Enmascaramos el you, le pasamos a Bert y Ver tiene que aprender a decirnos cuál es la palabra que falta ahí. Lo mismo que dijimos, el NSP eh es next sentence prediction. La idea es que nosotros le vamos a pasar dos oraciones.
+
+
+02:07:34
+
+lse posgrados: Digamos que le paso la primera oración. Eh, no sé, me gustan las empanadas de carne y luego le paso otra oración. El mejor equipo es el Barcelona. Entonces son dos oraciones juntas que le voy a pasar al Bert y Bert me tiene que decir si están relacionadas o no están relacionadas, ¿no? Entonces aquí me dice is next o not next. Bueno, no tiene sentido, ¿verdad? No tiene sentido que estén juntas esas dos oraciones porque una habla de comida, la otra habla de Barcelona. Entonces ahí nos va a decir not en el caso que lo haya hecho bien. Entonces ahí, ¿qué está haciendo? está aprendiendo sobre relaciones en oraciones, ¿no? Entonces, no solo está viendo entre palabras cómo se relacionan, sino también entre oraciones. Bien, y esa es la idea. Entonces, con esos dos nosotros podemos entrenar Bert. Así que vamos a hacer eso, ¿eh? Okay, voy a mostrarles aquí el Bert. Denme un segundo. A ver, a ver. Bien, les muestro acá Bien, aquí, ¿qué tenemos?
+
+
+02:09:17
+
+lse posgrados: Bueno, tenemos eh las máscaras de Beto, es decir, nosotros acá vamos a ver, o sea, vamos a comprobar si realmente Bert ha sido entrenado para para hacer predicciones de zonas que están enmascaradas. Entonces, para eso vamos a utilizar un modelo ya entrenado. Bien, así que vamos a usar Beto. Beto es un es Bert que ha sido entrenado, bueno, sí, ha sido entrenado de cero para que haga lo mismo que hace el vert original pero con texto en español. Bien, entonces para usar beto necesitamos pyorch, necesitamos transformers y de transformers necesitamos dos cosas, el B for Masket Language Modeling y el Verto Canizer. Necesitamos esos dos porque para nosotros es útil siempre manejar en pares eh los modelos. Por eso ahí tienen eh uno que dice LM, bueno, uno que se enfoca en el modelo y otro que se enfoca en el tokenizer. Los nombres van a cambiar. Cuando veamos GPT2, igual hay un GPT2 model y otro GPT2 tokenizer. Por la misma razón, necesitamos algo para jalar el modelo y algo para jalar el tokenizador, porque son los dos puntos importantes para poder usarlo.
+
+
+02:10:49
+
+lse posgrados: Bien, entonces aquí yo defino el nombre del modelo que me interesa. Este nombre, ¿de dónde lo he sacado? Bueno, he ido a Hugin Face. Eh, Haging Face es una red social, ¿no?, de inteligencia artificial. Entonces, ahí hay muchos modelos. Yo he encontrado el que me interesa, que es el Beto. Entonces, el nombre del modelo es así, ¿no? ¿Quién lo ha desarrollado? La Universidad de Chile. ¿Y cómo se llama el modelo? Pues se llama así. Tengo todo el nombre. Todo este nombre se lo voy a pasar aquí y aquí. Entonces, voy a poner for Masket Language Model para cargar el modelo. Le pongo from trained de un modelo preentrenado y le paso el nombre. El tokenizador lo mismo, B tokenizer from pretra y le paso el nombre del modelo. Entonces, ya tengo los dos cargados, tanto el modelo como su tokenizadora y pongo el modelo en modo evaluación. No quiero entrenarlo, solo quiero utilizarlo. Y aquí me aparece todo esto.
+
+
+02:11:43
+
+lse posgrados: Todo esto que están viendo es la arquitectura del BERD. Bueno, no lo vamos a ver a detalle, ya sabemos cómo funciona a grandes rasgos, ¿no? Es un encoder. Entonces, yo quiero aprovechar que este ver ya ha sido entrenado para ver si realmente aprende a darnos las predicciones de palabras que faltan en las. máscaras. Entonces, mi texto eh está enmascarado a propósito. Para solucionar los mask del país, el presidente debe mask de inmediato. Hay dos máscaras. Yo quiero que el modelo me diga qué falta ahí. Entonces, primero voy a tokenizar. Voy a dividir el texto en pedazos y eso va a estar en formato tensor de porch. Bien, ya tengo todo eso en pedazos y está toquenizado. Significa que cada pedazo tiene un número. Ahora, esto de los tokenizadores eh cambia un poco la idea por si acaso. No vamos a complicarnos por ahora, pero un token ahora no es una palabra, es algo así como una sílaba. Bien, entonces eh para no complicarnos pensemos que es una palabra, pero les adelanto eso, que los elements ya no es una palabra, es algo similar a una sílaba.
+
+
+02:12:57
+
+lse posgrados: Entonces acá lo va a toquenizar y me va a devolver para coma, solucionar, coma, los así sucamente, ¿verdad? Todo separado y cada uno va a estar asociado a un número para digamos que es 99, solucionar es el 12, los esco y así. Entonces, ya tengo todo en pedazos. Me voy a enfocar solo en eso, en los números, ¿verdad? Entonces, aquí voy a decir, "Enfócate en el primer tector." Bien, ya tengo eso. Ahora yo quiero buscar los números asociados a mask. Entonces, ¿qué significa eso? Que esto que ven acá tiene números. A ver, voy a poner así. Esto se ve así, ¿verdad? Lo acabamos de ver. Eh, a ver, ahí. Entonces, si lo hemos toquenizado, significa que lo hemos dividir en pedazos y ahora también está en números. Así que voy a poner aquí así para digamos que es el 4, solucionar es el 98. Los es el dos más digamos que es el 10. es el tres y así sucesivamente, ¿verdad? Y aquí hay muchos más.
+
+
+02:14:17
+
+lse posgrados: Y aquí otra vez me encuentro con mask. Entonces, aquí es es ese es el ID del token y aquí pues pasan muchas cosas más. Bien, entonces lo que yo voy a hacer ahora porque ya tengo esto, es ver cuál es el ID de Mask. Yo quiero saber dónde está ese ID, dónde hay un 10 en la lista que yo le voy a pasar después. Entonces, acá yo hago eso más token ID. Dime cuál es el tokenizer para la máscara. Ahí le dice, "Es este valor." Bien, ¿para qué? Para buscarlo. Entonces acá está haciendo eso de los input ids. Búscame dónde están más token ID y me va a decir el índice de dónde está ubicado. Y aquí me dice 411. ¿Qué significa eso? me está diciendo que hay una máscara. en el cuatro, en la posición cuatro y en la posición 11. ¿Por qué queremos hacer eso? Porque nosotros después nos queremos enfocar cuando hagamos la interacción con Bert, queremos decirle, por si acaso, me me interesa que me digas qué palabras faltan en los índices 4 y 11. Bien, para eso estamos haciendo esto.
+
+
+02:15:27
+
+lse posgrados: Bien, entonces, bueno, esto de acá es lo mismo, ¿no? Es un resumen. Mi texto es para solucionar los más del país. El presidente debe más de inmediato, bueno, más que está aquí en la posición cuatro y otro más que está en el 11. Bien, entonces, ¿qué voy a hacer? Voy a hacer un W torch, ya que todo esto todo el modelo está manejándose en P torch, entonces hago un W torch. No quiero calcular gradientes. Llamo al modelo y le paso mis entradas, las entradas originales, ¿no? La que dice eh para sucionar los más del país, bla bla bla. Todo eso tokenizado, se lo paso y me devuelve la salida. la salida. Me enfoco en los logits. Eso van a ser los logits. Bien, el modelo ya ha visto lo que le hemos lo que estamos pensando pasarle, ¿no? Ya sabe algo de las máscaras, etcétera. Entonces, acá me voy a enfocar en su salida, en los logits. Hago un for y voy a hacer un for basándome en los maskets.
+
+
+02:16:20
+
+lse posgrados: Entonces, yo estoy buscando dos máscaras, ¿verdad? Por eso dice aquí for. Y en cada iteración voy a tratar de saber qué es lo que pensaba Bert que falta ahí. Entonces, primero hago un logits. De ahí me enfoco en el índice eh que tengo de la máscara, ¿verdad? Le digo del logit de la salida. Dime qué piensas de la primera máscara del cuatro. Entonces ahí me va a dar más logits. Eso se lo paso al top, el torch top K, que me va a decir el top de opiniones que tiene de esa máscara, que son cinco, ¿verdad? Aquí dice top cada cinco. Entonces ahí vamos a ver las cinco palabras más probables que Bert estaba pensando para esa máscara. y luego lo mostramos. Bien, entonces me dice que para la máscara uno pensaba rellenarlo con problemas, asuntos, conflictos, temas y puntos. Y para máscara dos, actuar, intervenir, renunciar, partir, reunirse. Entonces, sí, sí funciona. Verd si ve máscaras va a tratar de rellenarlo, ¿no?
+
+
+02:17:18
+
+lse posgrados: Porque para eso ha sido entrenado. Entonces, si reconstruimos en base al número uno de la mask del uno y número uno de la mask dos, tengo lo siguiente. Voy a hacer una interacción otra vez sobre las máscaras y tomo el torch max. Quiero saber cuál de estos es el máximo. Y me reconstruye. Me dice, "Para solucionar los problemas del país, el presidente debe actuar de inmediato. Ya no está enmascarado. Ahora me dice lo que piensa Bert de cada zona que faltaba una palabra y lo hace bien. Tiene sentido lo que dice la oración. Bien. Y así funciona esto del BERT, ¿eh? Para rellenar máscaras. ¿Qué tal ahí se entendió? ¿Tienen dudas? A ¿Ves? Sobre lo que hicimos. Genial. Gracias por el P. Bien, entonces esto ha sido eh una verificación, ¿no? De realmente pasa esto en el preentrenamiento, o sea, realmente aprende a rellenar palabras. Ya vimos que sí. Ahora lo siguiente va a ser ver cómo preentrenar un modelo de cero.
+
+
+02:18:32
+
+lse posgrados: Bien, entonces vamos a ver eso, cómo preentrenar GPT2. Y con esto terminamos la clase de hoy. Entonces, acá vamos a hacer lo siguiente. A ver, eh, okay, vamos a aprovechar que GPT2 es una arquitectura que está disponible, es open source y es una arquitectura relativamente pequeña, no es pequeña, por si acaso, van a ver que tiene como 50 millones de pesos, o sea, es grande. Pero comparado con lo actual, bueno, actualmente hablamos de 70 billones de parámetros, ¿no? Modelos, incluso son más grandes que eso. Entonces, no es equiparable, ¿no? Pero eso les digo para tener en contexto, ¿no? Cómo va a comportarse GPT2, considerando que lo vamos a entrenar de cero, no tengamos las expectativas muy grandes y es por la arquitectura y los datos. Entonces, los datos que vamos a usar para preentrenar GPT2 va a ser el Tiny Shakespeare, que van a ver que es un TXD recopilando todo lo que todas las obras de Shakespeare, ¿no?, que es de teatro. Entonces, acá este modelo se va a preentrenar de cero para responderte como si fuese Shakespeare.
+
+
+02:19:53
+
+lse posgrados: Bien, esa es la idea. Entonces, si importamos lo necesario, Py Torchasets y de Transformers, ya no vamos a importar dos cosas. Vamos a importar muchas cosas. Autoken Iset, GPT2 Config, GPT2 LMH model, data Collector, Training Arguments y Trainer. Todo eso me ayuda a que nosotros podamos estructurar cómo va a ser el nuevo modelo que estamos entrenando y cómo lo vamos a entrenar. Para eso es eso. Entonces, primero detectamos dispositivo. Bueno, en este caso, cuando yo hice la ejecución, el back estaba ocupado. No sé si se dado cuenta que Colaf tiene horas pico, ¿no? Cuando hay una hora pico, como es como como es gratis, entonces mucha gente lo usa, entonces y no puedes utilizar la GPU. Así que a mí me pasó eso y lo puse en CPU y ahí recién funcionó. Pero igual va a funcionar con GPU, no, no hay problema. Aquí descargamos el te Shakespeare. Si buscamos es esto, es un TXT donde hay texto de en teatro, ¿no? Shakespeare. Aquí está no Marus y todo una conversación.
+
+
+02:21:02
+
+lse posgrados: M. Entonces descargo eso y empiezo a cargar cada línea, línea por línea. Todo eso lo estoy cargando aquí a mi código. Por ejemplo, aquí dice eh acá cargo las estoy cargando todo el texto, está mi dataset y yo quiero que de mi dataset me muestre la primera fila. La primera fila dice Far Citizen dos puntos. Bueno, busquemos cuál es la primera fila. Far Citizen dos puntos. Entonces lo está cargando por filas. Ya todo eso lo tenemos cargado ahí en Python. Eh, bien. Entonces, ya tengo mis datos. Es un dataset pequeño, pero nos va a servir. Luego utilizamos un tokenizador. Aquí está la trampa. El tokenizador lo vamos a utilizar entrenado. Bien, por eso ahí dice autotokenizer. Fromper pretrainant. Entonces, ya ha sido entrenado el tokenizador. Eso es trampa, porque si nosotros quisiéramos entrenarlo de 00, el tokenizador también deberíamos entrenarlo. Pero entrenar un tokenizador es un dolor. Y se los digo desde la experiencia, con mi equipo estábamos haciendo, seguimos intentando hacer algo queena interesante, que es un traductor de idiomas originarios a español.
+
+
+02:22:26
+
+lse posgrados: Entonces hemos visto que un idioma originario muy representativo de Sudamérica es el Aimara. Entonces estamos armando un transformer que te haga traducción de Aimar español y viceversa. y hemos hecho todo de cero. Entonces, estamos usando unas 160,000 frases pareadas, pero el tokenizador entrenarlo de cero, incluso con esa gran cantidad de datos, no lo hace bien. Bien, entonces es un desafío. Eh, hay que ver la manera de cómo entrenarlo de cero para que pueda dividir la palabra de manera correcta, pero es complicado. Por eso aquí estamos usando uno ya paraentrenado, ¿no? Además, hay que tomar en cuenta muchas cosas. Yo creo que eh esto del tokenizador en base a este proyecto que estamos haciendo con mi equipo, pues realmente el tokenizador es la clave de todo, ¿no? Porque puedes tener una gran cantidad de datos, puedes tener tu transformer, máscaras, etcétera, lo que sea, pero si el toqueizador no sabe dividir correctamente las entradas que le des, no va a ser nada bien. Y hay que tener en cuenta también que los toquenizadores, la gran cantidad de toquenizadores, por no decir todos, saben dividir en inglés, bien, porque han sido entrenados con textos en inglés.
+
+
+02:23:47
+
+lse posgrados: Ahora, eso es una obvio, ¿verdad? porque la gran cantidad de información digitalizada está en inglés, pero eso en cierta forma también afecta eh a otras a otros idiomas, ¿no? por ejemplo, no sé eh no sé si han visto esto, tal vez lo han visto en Cloud o o en char GPT, no sé, cuando gastan tokens, gastan más tokens cuando interactúan en español, porque el tokenizer lo divide en más pedazos. El español está optimizado para inglés. Entonces, eso también representa un un hay un gap, ¿no? Una brecha entre los idiomas. Pero bueno, así es. Ahora, quién sabe cómo va a hacer en los siguientes años. A lo mejor hacen tokenizadores que se adapten. No sé, he visto queir que es una start, no no es, no sé si será de startup, pero es una empresa, ¿no? De IA que es muy muy interesante. Ellos tienen muchos papers que hablan de eso, ¿no? Sobre cómo poder tokenizar de una manera ideal para que sea lo más eh digamos equivalente para todos, para que no haya mucha ventaja de inglés frente a los otros idiomas.
+
+
+02:24:54
+
+lse posgrados: Bien, bueno, eso les cuento como curiosidad, ¿no? De por qué los tokenes son muy importantes. Así que para también aprovechar que ya está entrenado, pues ya estamos usando el de GPT2. Luego eh acá, bueno, si en algún momento el tokenizador necesita un pad token, ¿no? Un token para hacer padding, pues le vamos a pasar el EOS tokens. El EOS es el end of segments, ¿verdad? ya lo conocen. Entonces voy a usar eseos token para que sea mi pad token. Y luego aquí tengo una función que se llama chunky. Bueno, esto del chunky no lo vamos a explicar ahora a detalle porque lo vamos a ver la próxima clase en los racks, pero la idea es muy simple. La idea es que el chunk, bueno, como dice el nombre, va a ganar bloques. Entonces, digamos que yo tengo una oración de, no sé, bueno, una conversación, ¿no? Ahí de Shakespeare de Romeo y Romeo dice 200 palabras, luego habla Mateo, Mateo habla 10 palabras, ¿no? Entonces está así, unos tienen más, unos tienen menos, no sé.
+
+
+02:25:59
+
+lse posgrados: Entonces, lo que hace el chunky es dividir los datos en bloques iguales. Entonces, un primer bloque va a ser de, no sé, de 256 palabras. El segundo bloque va a ser 256 y así sucesivamente. Entonces, está creando bloques que van a ser del mismo tamaño. Eso se va a hacer el chunky pip. Y bueno, aquí es attention mask. Eh, bueno, aquí no aplica realmente, pero eh recuerden el padding es la misma idea. Entonces, acá, por ejemplo, si yo le pongo, "Hola, soy Fernando." Tenemos otra oración que es, "Hola, me llamo Juan Pérez." Bueno, ambos deberían tener la misma secuencia, ¿no? Entonces, el mismo tamaño de longitud, perdón. Entonces, acá, "Hola, soy Fernando, son tres elementos." Hola, eh, me llamo Juan Pérez, son cinco, entonces yo tengo que agregar dos ceros. Ahora soy Fernando, para que tenga la misma longitud que hola, me llamo Juan Pérez, ¿verdad? Eso ya sabemos. Pero además yo si lo voy a pasar. Ahora sí, tengo que crear una tension mask.
+
+
+02:27:07
+
+lse posgrados: Este tension mask va a decirle al modelo en qué tiene que enfocarse y en qué no tienen que enfocarse. Entonces aquí, por ejemplo, para hola, soy Fernando, ¿cuál sería su attention mask? Uno para Hola, uno para soy, uno para Fernando y 0,0. Ahí le estoy diciendo, enfócate en la primera, enfócate en la segunda palabra, enfócate en la tercera y en las últimas dos no te enfoques porque eso es pading, eso es relleno. Para eso sirve attention mask. Entonces aquí ponemos attention mask para todos, ¿no? Por eso les decía que bueno, no hay mucha no hay mucho más que hacer ahí. Al final esto me devuelve en pedazos. Bien. Bueno, esto es solo para entender esta parte la había usado como ejemplo, pero creo que nos vamos a confundir un poco con esto, pero nos va a dividir en bloques, bien, del mismo tamaño. 256 eso. De todas maneras, esto del chunky lo vamos a ver también la siguiente clase por si hay dudas aún, pero como les digo, solo dividen en bloques.
+
+
+02:28:13
+
+lse posgrados: Luego aplicamos transformación. Bueno, eh esta transformación en realidad es aplicar esto. Este chunky file lo vamos a aplicar a todo nuestro dataset. Entonces todo nuestro dataset va a estar dividido en bloques del mismo tamaño. Y acá hay un ejemplo. ¿Cómo se ve un bloque? Bueno, aquí hay 256 números. Cada número representa una palabra. Entonces son bloques que tienen el mismo número de el mismo número de palabras, 256. Y aquí estén números porque son tokens. Bien. Luego hago el train test split. Ya sabemos cómo funciona eso. Lo divido en pedazos para hacer el entrenamiento y la validación. Y aquí defino el modelo GPT2. Bueno, el modelo GPT2 lo defino desde cero, o sea, yo estoy construyendo mi propio GPT2 aprovechando la arquitectura que está ahí. Entonces, le digo, vas a usar este número de palabras en el vocabulario. Vas a la máxima longitud tienes que manejar 256. Eh, la arquitectura quiero que manejes 512 en el tamaño oculto, ocho capas ocultas, ocho cabezas de attention que hemos mencionado, un dropout de 0.1.
+
+
+02:29:18
+
+lse posgrados: Puedo poner más cosas aquí, ¿no? Cosas relacionadas a la arquitectura de GPT2. Bien, así lo configuro. Ya tengo mi GPT2 configurado. Esto se lo paso a quién, al GPT2 LMH model. Entonces, el GPT2 LM head model va a tener esta configuración que le puse y todo se va a hacer en la CPU o GPU, depende del que tengamos activado. Y bien, voy a contar cuántos parámetros tiene este modelo que acabo de crear. Tiene 51 millones de parámetros. Es grande, ¿no? Pero en el sentido de RLMs que es relativamente pequeño. Bien, luego defino el data colator. El data colator es como un data loader de py torch. le llamas y te devuelve datos para que hagas entrenamiento. Solo que En este caso le tengo que decir qué tokenizador va a usar y le tengo que decir qué tarea va a hacer. Aquí me pregunta, ¿voy a hacer MLM? Le pongo false. ¿Por qué? Porque MLM es de encoders. Yo no quiero que haga cosas de encoders, quiero que haga cosas de decoders.
+
+
+02:30:18
+
+lse posgrados: Entonces, le pongo false y de esa manera estoy diciendo indirectamente que es causal. Lo que va a ser es causal, es predecir la siguiente palabra. ¿Por qué? porque el enmascaramiento se va a dar al final, como lo hemos mencionado antes. Bien, ya tenemos esto. Entonces, eh ya tenemos el modelo configurado, el data coletator, cómo vamos a jalar los datos y aquí vamos a definir los argumentos de entrenamiento. Bien, entonces esto parte de acá es son parámetros de entrenar, ¿no? ¿Cuántas épocas voy a usar? Eh, no sé, WK, eh, cada cuántos pasos va a mostrarnos resultados, eh, si va a usar float point 16, va a reportarse algún servicio como 1B, etcétera. Entonces, solo son configuraciones de entrenamiento. Bien, aquí ya no hay mucho, mucho más que hablar. Entonces, estas configuraciones que estamos haciendo sobre el entrenamiento, se lo vamos a pasar aquí al trainer junto a todo lo demás. Entonces pongo trainer, utiliza el modelo que ya he definido, un GPT2, utiliza estos argumentos de entrenamiento, utiliza esos datas para entrenar, para evaluar y este data collector para ir jalando.
+
+
+02:31:27
+
+lse posgrados: Entonces, aquí ya está todo listo, ya tengo todo en mi trainer. Todo lo que he mencionado lo he juntado. Aquí le pongo trainer.train y empieza a entrenarse. El loss sabemos que tiene que bajar, así que el loss empieza nueve y va bajando hasta llegar a un 4.63. Entonces, lo estamos haciendo bien. Ha bajado el loss, no es perfecto, pero ha bajado. Entonces, ya que está todo listo, ya está entrenado, voy a poner modelo en modo evaluación. Defino un prompt, romeo dos puntos, lo tokenizo, lo llevo al device y llamo al modelo para que me haga la generación. le digo que me genere máximo 200 nuevos tokens y que haga este sampling. Este sampling que ven quizás ahora no tiene mucho sentido, pero es parte del tema de la siguiente clase. Pero ponen ese resumen, esto modifica la distribución de probabilidad que nos va a dar el softmax. Entonces usando eso, vamos a obtener la generación a partir de Romeo dos puntos y me genera Romeo is it is my heart inside self and good and bla bla bla bla.
+
+
+02:32:29
+
+lse posgrados: Todo esto que ven que está generando es nuestro GPT2 ajustado al dataset de Shakespeare. No les va a decir nada más que eso. Si le preguntan cuál es la capital de Argentina, no les va a decir Buenos Aires. Va a tratar de responderles con lo que ha sido entrenado. ¿Por qué? Porque ha sido preentrenado de cero. Bien. Y es la idea, como pueden ver, no es muy complicado, no es cuestión de agarrar datos y un modelo. Ahora, no es complicado porque estamos usando modelos básicos, sencillos. Si uséramos un modelo grande, ahí sí se complica. Si queremos mejores resultados, ahí también se complica. Pero creo que la idea no es muy complicado. Bueno, no sé. Y bueno, eso esto es sobre GPT2. ¿Qué tal? Hasta ahí se entendió cómo preentrenar GPT2. Genial, gracias por el feedback. Entonces, de esa manera nosotros podemos entrenarlo. Ahora, eh, bueno, eso es lo que vamos a hacer. Ahora, ¿qué sigue la siguiente clase? La siguiente clase vamos a ver esto, el post training y vamos a hacer el post training de la manera más simple a la manera intermedia. La más simple es con prompts, luego racks y luego fonin. Esos tres niveles. Vamos a ver la siguiente clase. Bien, y con eso terminamos la clase de hoy. Eh, bueno, no sé si tienen dudas o comentarios antes de terminar la clase de hoy. Espero se haya entendido muy bien. Es un tema interesante y es un poco diferente a lo que hemos visto antes, ¿no? Pero es la actualidad. Gracias, Martín. Gracias. Gracias a todos por el feedback. Bien, entonces cualquier duda que tengan voy a estar atento igual al correo y nada, nos vemos la próxima clase. Que tengan una buena noche. Ciao. Ciao.
+Jeraldinne Molleda: Gracias.
+Gonzalo Rodriguez: Buenas noches,
+Martin V: Gracias.
+
+
+La transcripción finalizó después de 02:34:47
+
+Esta transcripción editable se generó por computadora y puede contener errores. Los usuarios también pueden cambiar el texto después de que se cree.
