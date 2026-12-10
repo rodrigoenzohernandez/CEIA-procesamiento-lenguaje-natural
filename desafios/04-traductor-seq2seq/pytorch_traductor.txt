@@ -1,0 +1,56 @@
+PyTorch 2.15.0 · dispositivo: mps
+5,345,728 parámetros (4,945,728 entrenables) · 112,214 pares de train
+Epoch 1: 22s - accuracy: 0.2209 - loss: 5.0802 - val_accuracy: 0.2722 - val_loss: 4.4305 - learning_rate: 5.0000e-04
+Epoch 2: 21s - accuracy: 0.3099 - loss: 4.0680 - val_accuracy: 0.3477 - val_loss: 3.6950 - learning_rate: 5.0000e-04
+Epoch 3: 21s - accuracy: 0.3633 - loss: 3.5098 - val_accuracy: 0.3962 - val_loss: 3.2615 - learning_rate: 5.0000e-04
+Epoch 4: 21s - accuracy: 0.4013 - loss: 3.1385 - val_accuracy: 0.4285 - val_loss: 2.9747 - learning_rate: 5.0000e-04
+Epoch 5: 22s - accuracy: 0.4312 - loss: 2.8643 - val_accuracy: 0.4541 - val_loss: 2.7709 - learning_rate: 5.0000e-04
+Epoch 6: 21s - accuracy: 0.4568 - loss: 2.6517 - val_accuracy: 0.4772 - val_loss: 2.6053 - learning_rate: 5.0000e-04
+Epoch 7: 21s - accuracy: 0.4788 - loss: 2.4808 - val_accuracy: 0.4934 - val_loss: 2.4836 - learning_rate: 5.0000e-04
+Epoch 8: 20s - accuracy: 0.4980 - loss: 2.3424 - val_accuracy: 0.5070 - val_loss: 2.3872 - learning_rate: 5.0000e-04
+Epoch 9: 20s - accuracy: 0.5146 - loss: 2.2256 - val_accuracy: 0.5208 - val_loss: 2.3072 - learning_rate: 5.0000e-04
+Epoch 10: 21s - accuracy: 0.5294 - loss: 2.1261 - val_accuracy: 0.5296 - val_loss: 2.2394 - learning_rate: 5.0000e-04
+Epoch 11: 22s - accuracy: 0.5433 - loss: 2.0397 - val_accuracy: 0.5396 - val_loss: 2.1832 - learning_rate: 5.0000e-04
+Epoch 12: 21s - accuracy: 0.5544 - loss: 1.9660 - val_accuracy: 0.5474 - val_loss: 2.1419 - learning_rate: 5.0000e-04
+Epoch 13: 21s - accuracy: 0.5659 - loss: 1.8953 - val_accuracy: 0.5546 - val_loss: 2.1029 - learning_rate: 5.0000e-04
+Epoch 14: 21s - accuracy: 0.5766 - loss: 1.8353 - val_accuracy: 0.5575 - val_loss: 2.0799 - learning_rate: 5.0000e-04
+Epoch 15: 21s - accuracy: 0.5858 - loss: 1.7811 - val_accuracy: 0.5618 - val_loss: 2.0517 - learning_rate: 5.0000e-04
+Epoch 16: 20s - accuracy: 0.5941 - loss: 1.7318 - val_accuracy: 0.5678 - val_loss: 2.0277 - learning_rate: 5.0000e-04
+Epoch 17: 21s - accuracy: 0.6023 - loss: 1.6861 - val_accuracy: 0.5671 - val_loss: 2.0053 - learning_rate: 5.0000e-04
+Epoch 18: 22s - accuracy: 0.6097 - loss: 1.6444 - val_accuracy: 0.5707 - val_loss: 1.9936 - learning_rate: 5.0000e-04
+Epoch 19: 21s - accuracy: 0.6166 - loss: 1.6061 - val_accuracy: 0.5734 - val_loss: 1.9790 - learning_rate: 5.0000e-04
+Epoch 20: 20s - accuracy: 0.6231 - loss: 1.5698 - val_accuracy: 0.5750 - val_loss: 1.9728 - learning_rate: 5.0000e-04
+Epoch 21: 21s - accuracy: 0.6287 - loss: 1.5386 - val_accuracy: 0.5744 - val_loss: 1.9791 - learning_rate: 5.0000e-04
+Epoch 22: 22s - accuracy: 0.6349 - loss: 1.5070 - val_accuracy: 0.5763 - val_loss: 1.9579 - learning_rate: 5.0000e-04
+Epoch 23: 21s - accuracy: 0.6393 - loss: 1.4797 - val_accuracy: 0.5787 - val_loss: 1.9526 - learning_rate: 5.0000e-04
+Epoch 24: 20s - accuracy: 0.6447 - loss: 1.4511 - val_accuracy: 0.5770 - val_loss: 1.9605 - learning_rate: 5.0000e-04
+Epoch 25: 21s - accuracy: 0.6498 - loss: 1.4251 - val_accuracy: 0.5815 - val_loss: 1.9425 - learning_rate: 5.0000e-04
+Epoch 26: 21s - accuracy: 0.6547 - loss: 1.3999 - val_accuracy: 0.5830 - val_loss: 1.9419 - learning_rate: 5.0000e-04
+Epoch 27: 21s - accuracy: 0.6584 - loss: 1.3785 - val_accuracy: 0.5845 - val_loss: 1.9414 - learning_rate: 5.0000e-04
+Epoch 28: 20s - accuracy: 0.6624 - loss: 1.3589 - val_accuracy: 0.5852 - val_loss: 1.9366 - learning_rate: 5.0000e-04
+Epoch 29: 20s - accuracy: 0.6671 - loss: 1.3353 - val_accuracy: 0.5853 - val_loss: 1.9362 - learning_rate: 5.0000e-04
+Epoch 30: 21s - accuracy: 0.6706 - loss: 1.3166 - val_accuracy: 0.5816 - val_loss: 1.9483 - learning_rate: 5.0000e-04
+Epoch 31: 20s - accuracy: 0.6740 - loss: 1.2991 - val_accuracy: 0.5877 - val_loss: 1.9369 - learning_rate: 5.0000e-04
+Epoch 32: 21s - accuracy: 0.6778 - loss: 1.2799 - val_accuracy: 0.5899 - val_loss: 1.9305 - learning_rate: 5.0000e-04
+Epoch 33: 21s - accuracy: 0.6805 - loss: 1.2653 - val_accuracy: 0.5852 - val_loss: 1.9372 - learning_rate: 5.0000e-04
+Epoch 34: 21s - accuracy: 0.6843 - loss: 1.2463 - val_accuracy: 0.5855 - val_loss: 1.9411 - learning_rate: 5.0000e-04
+Epoch 35: 21s - accuracy: 0.6868 - loss: 1.2325 - val_accuracy: 0.5887 - val_loss: 1.9369 - learning_rate: 5.0000e-04
+Epoch 36: 21s - accuracy: 0.6905 - loss: 1.2163 - val_accuracy: 0.5857 - val_loss: 1.9522 - learning_rate: 5.0000e-04
+Epoch 36: reduciendo el learning rate a 2.5000e-04
+Epoch 37: 20s - accuracy: 0.7017 - loss: 1.1659 - val_accuracy: 0.5901 - val_loss: 1.9371 - learning_rate: 2.5000e-04
+Epoch 38: 21s - accuracy: 0.7044 - loss: 1.1543 - val_accuracy: 0.5934 - val_loss: 1.9316 - learning_rate: 2.5000e-04
+Epoch 38: early stopping
+Restaurando los pesos de la mejor época: 32
+→ pytorch: mejor época 32 de 38 · 13.2 min · perplejidad 6.89 · accuracy 0.590 · BLEU 18.91 (clase 19.75, train 33.84) · chrF 38.6
+   Tom doesn't do drugs. → tom no consume drogas
+   Do whatever he tells you. → haz lo que te diga
+   My brother became a cook. → mi hermano se hizo <unk>
+   Don't you have anything better to do? → no tienes nada que hacer
+   People make mistakes in a situation like this. → la gente tiende a hacer mucho en <unk>
+   I want to talk to Tom before I make up my mind. → quiero hablar con tom a mi lado para que salga
+   Tom thought that Mary wanted him to kiss her, but he wasn't sure, so he didn't. → tom pensó que mary no tenía que <unk> pero ella no había visto nada nuevo
+   My mother says hi. → mi madre dice hola
+   I love learning languages. → me encanta aprender idiomas
+   I think it is going to rain tomorrow. → creo que va a llover mañana
+   We need to buy bread and milk before the store closes. → necesitamos comprar pan y <unk> los <unk> para <unk>
+   When I was a child, I used to play in the park with my brother every afternoon. → cuando era niño que solía ir a casa los niños a su casa en el parque

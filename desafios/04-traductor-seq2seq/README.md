@@ -2,25 +2,38 @@
 
 - **Se presentó:** clase 6 (jueves 26/11/2026). Lo presentó y lo corrige Fernando Silva.
 - **Nota 10 hasta:** jueves 10/12 (clase 8), a última hora de Argentina, que es también la última fecha para entregar todo. Ver la [tabla de notas máximas](../README.md#nota-máxima-según-la-fecha-de-entrega).
-- **Entrega:** por el [formulario](https://forms.gle/wsWkQJWAFeh6g6qv5), con el link a este repo o a un Colab. Individual o en pareja.
-- **Base:** el [notebook del traductor](../../clases/06-seq2seq/material/notebook-traductor.ipynb) de la clase 6 (en el repo de la materia, `Clase 6/Código/Ejercicio,_Traductor.ipynb`).
-- **Teoría:** [resumen de la clase 6](../../clases/06-seq2seq/resumen.md): el encoder-decoder (§2 y §9), teacher forcing y BLEU (§10), el traductor (§16 a §19) y la presentación del desafío (§20). Para el opcional de la generación, las estrategias de decodificación de la [clase 4](../../clases/04-modelo-lenguaje/resumen.md) (§15 a §18); para la matriz de embeddings, la [clase 5](../../clases/05-redes-convolucionales/resumen.md) (§16).
-- **Estado:** sin empezar. La consigna formal todavía no está: al 27/11, la carpeta `Desafíos/` del repo de la materia solo tiene los desafíos 1 a 3. Lo de abajo sale de la slide 25 y de lo que se dijo en clase.
+- **Entrega:** por el [formulario](https://forms.gle/wsWkQJWAFeh6g6qv5), con el link a este repo o a un Colab. Individual o en grupos de 2 a 3 personas, según la plantilla (los desafíos anteriores eran individuales o en pareja). ✎ El formulario tiene un campo para el segundo integrante; si son tres, conviene preguntar cómo cargar al tercero.
+- **Base:** el [notebook del traductor](../../clases/06-seq2seq/material/notebook-traductor.ipynb) de la clase 6 (en el repo de la materia, `Clase 6/Código/Ejercicio,_Traductor.ipynb`). La plantilla del desafío ([`Desafíos/Desafio_4.ipynb`](https://github.com/FIUBA-Posgrado-Inteligencia-Artificial/procesamiento_lenguaje_natural/blob/nov_2026/Desaf%C3%ADos/Desafio_4.ipynb), subida el 27/11) no trae código: solo la consigna y una celda vacía, preparada para Colab con GPU T4.
+- **Resolución:** [`desafio-4.ipynb`](desafio-4.ipynb), con los cinco puntos de la consigna y los tres opcionales, cada experimento con su análisis, y las trampas de abajo corregidas o justificadas. Los entrenamientos largos van aparte, en scripts:
+  - [`traductor.py`](traductor.py): el código del traductor de la clase, corregido (datos, tokenización, lotes, modelo, entrenamiento, traducción greedy y BLEU). Lo usan el notebook y los dos scripts, así todos entrenan y evalúan igual.
+  - [`corridas.py`](corridas.py): entrena las 16 configuraciones de Keras y guarda las métricas, las historias y las traducciones en [`resultados.json`](resultados.json); su salida está en [`corridas.txt`](corridas.txt). Tardó unas 8 horas en la CPU de una MacBook Pro M3 Pro (11 núcleos, 18 GB), sin GPU.
+  - [`pytorch_traductor.py`](pytorch_traductor.py): el opcional de PyTorch. Entrena en la GPU de la Mac (MPS) en 13 minutos y guarda [`resultados_pytorch.json`](resultados_pytorch.json); su salida está en [`pytorch_traductor.txt`](pytorch_traductor.txt).
+  - El notebook lee esos resultados y los pesos de algunos modelos, que quedan fuera del repo, en `~/.cache/pln-ceia/desafio-4/` (si no están, entrena lo que necesita). Con los pesos guardados, corre de punta a punta en unos 6 minutos en la misma Mac.
+  - Para reproducirlo: `python -I -u corridas.py`, `python -I -u pytorch_traductor.py` y después el notebook, con Python 3.12, TensorFlow 2.21, Keras 3.15, PyTorch 2.15 y sacrebleu 2.6.
+- **Teoría:** [resumen de la clase 6](../../clases/06-seq2seq/resumen.md): el encoder-decoder (§2 y §9), teacher forcing y BLEU (§10), el traductor (§16 a §19) y la presentación del desafío (§20). Para el opcional de la generación, las estrategias de decodificación de la [clase 4](../../clases/04-modelo-lenguaje/resumen.md) (§15 a §18); para la matriz de embeddings, la [clase 5](../../clases/05-redes-convolucionales/resumen.md) (§16). Para discutir las limitaciones, la [clase 7](../../clases/07-transformers/resumen.md): el cuello de botella y la atención cruzada (§0 a §2), y la tabla de [Para los desafíos](../../clases/07-transformers/resumen.md#-para-los-desafíos).
+- **Estado:** resuelto, falta entregar.
 
-## Consigna (slide 25)
+## Consigna
 
-![Slide 25: desafío 4](../../clases/06-seq2seq/img/slide-25-desafio-4.jpg)
-
-Replicar y extender el traductor:
-1. **Extender el entrenamiento** a más datos y a secuencias más largas.
-2. **Explorar el impacto de la cantidad de neuronas** en las capas recurrentes.
-3. **Mostrar 5 ejemplos** de traducciones generadas.
-4. **Interpretar los resultados** obtenidos.
+La de la plantilla:
+1. **Replicar el traductor** de la clase y **extender su entrenamiento** con un conjunto de datos más amplio y secuencias más largas.
+2. **Modificar hiperparámetros**, por ejemplo las unidades de las capas LSTM, y analizar su impacto en el desempeño del traductor.
+3. **Analizar el impacto de la cantidad de neuronas** en las capas recurrentes, comparando el desempeño de distintas configuraciones.
+4. **Mostrar al menos cinco traducciones** generadas por el modelo entrenado.
+5. **Interpretar los resultados en detalle**, considerando las métricas de evaluación, la calidad de las traducciones y las limitaciones del enfoque.
 
 Opcional:
-- Embeddings preentrenados para los dos idiomas.
-- Cambiar la estrategia de generación (por ejemplo, muestreo aleatorio).
-- Replicar el modelo en PyTorch.
+- **Embeddings preentrenados para los dos idiomas**, evaluando su efecto en el rendimiento.
+- **Otras estrategias de generación**, como muestreo aleatorio (*sampling*) o búsqueda por haz (*beam search*).
+- **Una versión en PyTorch** del mismo modelo, entrenada y comparada con la original.
+
+En clase se presentó con la [slide 25](../../clases/06-seq2seq/img/slide-25-desafio-4.jpg), que es un resumen. ✎ La plantilla agrega varias cosas:
+- modificar otros hiperparámetros, además de las neuronas;
+- *al menos* cinco traducciones;
+- las métricas y las limitaciones en la interpretación;
+- *beam search* entre las estrategias de generación;
+- comparar los opcionales con el modelo original;
+- grupos de hasta tres personas.
 
 ## Aclaraciones de la clase (02:43:16 a 02:44:31)
 
@@ -52,10 +65,65 @@ Opcional:
 - **Las referencias tienen ruido:** la traducción de "My brother became a cook" en el dataset es "Mi hermano se ha vuelto un gallito".
 - **El costo está en el decoder:** el modelo tiene ≈ 5,07 millones de parámetros, y casi el 80 % está en el `Embedding` y la `Dense` del decoder (7.758 × 256 cada uno). Agrandar el vocabulario de salida agranda los dos.
 
+Encontrados al resolverlo:
+- **La validación también está en el train, con otra traducción.** Tatoeba tiene muchas oraciones en inglés con varias traducciones (*Can you help me?* aparece 3 veces). Con todo el dataset como train, el 23,7 % de la validación tendría su inglés en el train. Hay que sacar del train los pares cuyo inglés está en validación.
+- **El relleno fijo hace que casi todo el cómputo sea padding.** Con todo el dataset se rellena hasta 47 palabras en el encoder y 50 en el decoder: solo el 14 % de las posiciones del decoder son palabras reales, y en CPU cada época tarda 320 s. Agrupando los lotes por largo, el 95 % son palabras reales y cada época tarda 63 s.
+- **Pero con lotes agrupados por largo, el relleno le pasa información al modelo.** El encoder no tiene máscara, y cada oración en inglés recibe tantos ceros como palabras le faltan para igualar a la más larga del lote. Si los lotes se agrupan por el largo del target, la cantidad de ceros dice cuánto más larga que el inglés es la traducción, y el modelo lo aprende. Al traducir, el relleno funciona como una perilla del largo: con el mismo modelo, el BLEU va de 14,5 (rellenando hasta 47, como la clase) a 22,1 (3 ceros adelante, la mediana del train). Traduzco todo con 3 ceros; la solución de fondo es `mask_zero=True` en el `Embedding` del encoder.
+- **Con 8.500 pares, `<unk>` nunca es target.** El español del train tiene 7.102 palabras, todas dentro de las 8.000, así que el modelo aprende a no predecir `<unk>`. En la validación, el 6,5 % de las palabras son `<unk>` y cuestan 17 nats cada una: sin ellas, la perplejidad es 43 y no 102.
+- **La val_loss de Keras no es la entropía por palabra**, ni siquiera con `mean_with_sample_weight`: promedia los lotes pesándolos por oraciones, no por palabras (en `n25k`, 2,80 contra 2,93). Para las tablas hay que calcularla aparte.
+- **El early stopping de la clase no tiene `min_delta`.** Con todos los datos, la perplejidad de validación de Keras llega a 6,05 en la época 26 y sigue 17 épocas más para bajar a 5,95.
+
 ## ✎ Ideas para el análisis
 
 - **Punto 1 (más datos y secuencias más largas):** subir `MAX_NUM_SENTENCES` (20.000, 50.000…) y mirar cómo cambian el vocabulario, los largos máximos, el tiempo por época y las métricas. Con secuencias más largas pesa más el cuello de botella: comparar el BLEU de oraciones cortas y largas.
-- **Punto 2 (neuronas):** probar `n_units` de 64, 128, 256 y 512 con todo lo demás fijo, y armar una tabla con parámetros, mejor época, val_loss, accuracy de validación, BLEU y tiempo. Con pocos datos, más unidades sobreajustan antes (§14 y §15 del resumen de la clase 6).
-- **Punto 3 (5 traducciones):** las mismas frases para todas las configuraciones, algunas de validación y otras nuevas, cortas y largas.
-- **Punto 4 (interpretación):** las curvas de train y validación, los tipos de error (palabras frecuentes que se repiten, confusiones como padre y madre, oraciones que se desvían después del primer error) y su relación con lo visto: exposure bias, cuello de botella y tamaño del dataset.
-- **Opcionales:** embeddings en español para el decoder (por ejemplo, los de FastText, `cc.es.300`), muestreo con temperatura en vez de greedy (como en el desafío 3) y el mismo modelo en PyTorch con `nn.Embedding`, `nn.LSTM` y `nn.Linear`.
+- **Punto 2 (hiperparámetros):** además de las unidades, el dropout (0,3), la tasa de aprendizaje (5 × 10⁻⁴), el tamaño del vocabulario (`num_words`), el largo máximo de las oraciones y la dimensión del embedding del decoder. Cambiar uno por vez y justificar cada cambio.
+- **Punto 3 (neuronas):** probar `n_units` de 64, 128, 256 y 512 con todo lo demás fijo, y armar una tabla con parámetros, mejor época, val_loss, accuracy de validación, BLEU y tiempo. Con pocos datos, más unidades sobreajustan antes (§14 y §15 del resumen de la clase 6).
+- **Punto 4 (al menos 5 traducciones):** las mismas frases para todas las configuraciones, algunas de validación y otras nuevas, cortas y largas.
+- **Punto 5 (interpretación):**
+  - Las métricas: el accuracy de validación (con teacher forcing), el BLEU con greedy y, con la loss corregida, la perplejidad.
+  - Las curvas de train y validación.
+  - Los tipos de error: palabras frecuentes que se repiten, confusiones como padre y madre, oraciones que se desvían después del primer error.
+  - Las limitaciones del enfoque: el cuello de botella, el vocabulario cerrado, greedy, el exposure bias, las referencias con ruido y el tamaño del dataset. La tabla de [Para los desafíos](../../clases/07-transformers/resumen.md#-para-los-desafíos) de la clase 7 relaciona cada limitación con lo visto.
+- **Opcionales:**
+  - Embeddings preentrenados en los dos idiomas. El encoder ya usa GloVe; para el decoder, por ejemplo, los de FastText en español (`cc.es.300`).
+  - Muestreo con temperatura en vez de greedy, como en el desafío 3.
+  - *Beam search*. La plantilla del desafío 3 trae `beam_search`, pero en el traductor cada candidato tiene que llevar sus propios estados h y c.
+  - El mismo modelo en PyTorch, con `nn.Embedding`, `nn.LSTM` y `nn.Linear`, comparado con el de Keras.
+
+## Resultados
+
+Datos: el dataset de la clase (`spa-eng.zip`, 118.964 pares de Tatoeba), con una validación fija de 5.000 pares: los 1.500 de validación de la clase y los 3.500 últimos. Del train salen los pares cuyo inglés está en la validación, y quedan hasta 112.214. Todas las configuraciones usan el modelo de la clase (GloVe de 50 congelado en el encoder, embedding del decoder de 256, una LSTM de cada lado, dropout, Adam y los callbacks de la clase) con las correcciones, y cambian una cosa por vez. BLEU y chrF de `sacrebleu`, sobre las traducciones greedy de las 5.000 oraciones de validación, con 3 ceros de relleno adelante. La perplejidad es la exacta por palabra, con teacher forcing.
+
+| Configuración | Pares de train | Unidades | Parámetros | Mejor época | Perplejidad val | BLEU val | chrF val | Tiempo ³ |
+|---|---|---|---|---|---|---|---|---|
+| Réplica de la clase | 8.500 | 256 | 5,07 M | 33 | 98 ¹ | 3,1 | 18,9 | 11 min |
+| `n8500` (réplica corregida) | 8.500 | 256 | 4,72 M | 36 | 102 | 3,0 | 18,5 | 4 min |
+| `n25k` | 25.000 | 256 | 5,32 M | 41 | 18,7 | 9,1 | 26,4 | 12 min |
+| `n50k` | 50.000 | 256 | 5,34 M | 40 | 11,1 | 13,7 | 32,1 | 23 min |
+| `completo` | 112.214 | 256 | 5,34 M | 43 | 6,75 | 19,5 | 39,3 | 54 min |
+| `corto` (solo hasta 10 palabras) | 102.216 | 256 | 5,34 M | 26 | 8,10 | 17,3 | 37,7 | 29 min |
+| `lr1e-3` | 112.214 | 256 | 5,34 M | 18 | 7,04 | 18,6 | 38,4 | 26 min |
+| `dropout0.1` | 112.214 | 256 | 5,34 M | 22 | 6,73 | 19,6 | 39,2 | 31 min |
+| `vocab16k` | 112.214 | 256 | 9,71 M | 26 | 8,50 ² | 18,5 | 38,8 | 51 min |
+| `u64` | 112.214 | 64 | 3,08 M | 97 | 11,7 | 10,8 | 28,3 | 44 min |
+| `u128` | 112.214 | 128 | 3,77 M | 48 | 8,45 | 14,7 | 33,5 | 34 min |
+| `u512` | 112.214 | 512 | 9,28 M | 22 | 6,04 | 22,1 | 42,0 | 50 min |
+| `n8500_u64` | 8.500 | 64 | 2,63 M | 59 | 137 | 1,7 | 15,8 | 2,5 min |
+| `n8500_u512` | 8.500 | 512 | 8,42 M | 26 | 94,9 | 4,2 | 20,3 | 5 min |
+| `ft_dec` (fastText en el decoder) | 112.214 | 256 | 5,74 M | 41 | 6,55 | 19,4 | 39,9 | 49 min |
+| **`ft_ambos`** (fastText en los dos) | 112.214 | 256 | 8,00 M | 39 | **5,69** | **23,3** | **43,3** | 48 min |
+| `completo` en PyTorch | 112.214 | 256 | 5,35 M | 32 | 6,89 | 18,9 | 38,6 | 13 min |
+
+¹ Sobre su propia validación y sin contar `<unk>`, así que no se compara con las demás. ² Sobre un vocabulario de 16.000 palabras, tampoco se compara. ³ De entrenamiento, en la CPU de la M3 Pro; PyTorch, en su GPU (MPS).
+
+- **Punto 1 (más datos y oraciones más largas):** de 8.500 a 112.214 pares, el BLEU pasa de 3,0 a 19,5, y la perplejidad, de 102 a 6,8. Cada vez que se duplican los datos, el BLEU sube de 4 a 5 puntos, y la curva no se aplana. El largo máximo pasa de 26 a 47 palabras, pero las oraciones largas siguen muy atrás: con todo el train, 25,7 de BLEU en las de 1 a 4 palabras y 7,1 en las de 13 o más. Sin las oraciones de más de 10 palabras (`corto`), el modelo pierde 2,2 puntos, también en las cortas: no generaliza a largos que no vio, y esas oraciones son el 17 % del texto de train.
+- **Punto 2 (hiperparámetros):** ninguno mejora la configuración de la clase. Con un learning rate de 1 × 10⁻³ converge en la mitad del tiempo, pero a un punto peor (−0,9 de BLEU). El dropout de 0,1 empata (+0,2, dentro del ruido) en poco más de la mitad del tiempo. El vocabulario de 16.000 palabras baja los `<unk>` a casi la mitad, pero pierde 1,0 punto y cada época tarda un 46 % más.
+- **Punto 3 (neuronas):** con todos los datos, el BLEU pasa de 10,8 con 64 unidades a 14,7 con 128, 19,5 con 256 y 22,1 con 512. 512 unidades es la mejor configuración de los puntos 1 a 3: +2,6 sobre 256 (intervalo del 95 %, de +1,9 a +3,3), en algo menos de tiempo (50 contra 54 minutos), porque converge en la mitad de las épocas. De 256 a 512, las oraciones de 1 a 4 palabras no cambian y las de 5 o más ganan de 2 a 3 puntos, por el cuello de botella. Con 8.500 pares, en cambio, ninguna cantidad de unidades pasa de 4,2 de BLEU.
+- **Punto 4 (traducciones):** 12 frases fijas para todas las configuraciones, 7 de validación y 5 nuevas. Las cortas y frecuentes salen bien desde 50.000 pares (*creo que va a llover mañana*, *adoro aprender lenguas*). Las largas empiezan bien y se desvían, y las palabras raras salen como `<unk>`.
+- **Punto 5 (interpretación):** la accuracy y la perplejidad, que se miden con teacher forcing, ordenan bien las diferencias grandes, pero no las chicas. Para comparar uso BLEU greedy con intervalos de bootstrap. El modelo de 512 unidades deja idénticas a la referencia el 9 % de las traducciones, usa `<unk>` como comodín (en el 32 % de las traducciones) y traduce *madre* como *padre* en el 21 % de los casos. BLEU subestima la calidad: con todas las traducciones del dataset como referencias, sube de 19,7 a 28,5 en las oraciones que tienen varias. Una tabla relaciona cada limitación con lo que se ve en el notebook y con lo que la resolvería: el cuello de botella, el vocabulario cerrado, el exposure bias, greedy, la referencia única, el relleno sin máscara y los datos.
+- **Opcionales:**
+  - **Generación:** con el modelo de 512 unidades, beam search con 5 haces y normalización por largo (α = 1) suma 2,7 puntos de BLEU sin reentrenar (24,8 contra 22,1, intervalo de +2,2 a +3,2), en todos los tramos de largo, y tarda 7 veces más. Sin normalizar, prefiere traducciones cortas y gana menos (+2,0). El muestreo empeora con la temperatura: −1,0 con T = 0,3 y −7,8 con T = 1.
+  - **Embeddings preentrenados:** fastText de 300 dimensiones (`cc.es.300`) en el decoder no cambia el BLEU (19,4 contra 19,5), con 2 millones de parámetros entrenables menos. En los dos idiomas (`cc.en.300` en lugar del GloVe de Twitter de 50) da la mejor configuración del desafío: 23,3 de BLEU, +3,8 sobre `completo` (intervalo de +3,0 a +4,5). La mejora viene del encoder y se concentra en las oraciones cortas, al revés que la de las unidades: son complementarias (fastText con 512 unidades no lo entrené).
+  - **PyTorch:** el mismo modelo que `completo`, con los mismos lotes, la inicialización de Keras y los callbacks escritos a mano. Da 18,9 de BLEU contra 19,5 (intervalo de −1,2 a +0,02, en el borde del ruido) y perplejidad de 6,89 contra 6,75, en 13 minutos en la GPU de la Mac contra 54 en la CPU con Keras. La mayor parte de la ganancia es de PyTorch y no de la GPU: en la misma CPU, cada paso tarda poco más de la mitad que con Keras (20 contra 36 ms).
+
+**Para entregar:** el link a este notebook en GitHub (el repo es público), después de commitear y pushear la carpeta: el notebook, los tres `.py`, `resultados.json`, `resultados_pytorch.json` y las dos salidas `.txt`. El notebook los necesita al lado; en Colab los baja del repo.
